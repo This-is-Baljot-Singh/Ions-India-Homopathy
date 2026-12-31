@@ -17,6 +17,24 @@ try {
       "Consult Care",
       "Contact",
     ]);
+    const items = p.locator("header nav:visible > :not(.pill)");
+    await p.waitForTimeout(1050);
+    for (let i = 0; i < 4; i++) {
+      const item = items.nth(i);
+      await item.hover();
+      await p.waitForTimeout(420);
+      const effect = await item.evaluate((e) => [
+        getComputedStyle(e).color,
+        getComputedStyle(e, "::after").content,
+        getComputedStyle(e, "::after").transform,
+        getComputedStyle(e).animationName,
+      ]);
+      assert.deepEqual(
+        effect,
+        ["rgb(255, 209, 122)", '""', "matrix(1, 0, 0, 1, 0, 0)", "ascend"],
+        labels[i],
+      );
+    }
     const chat = p.getByRole("button", { name: "AI Next Gen" });
     assert.ok(await chat.isVisible());
     assert.ok(await chat.isDisabled());

@@ -39,10 +39,10 @@ header {
     0 0 0 1px #f6bc7750,
     0 5px 14px #21000080;
 }
-header nav a {
+header nav :is(a, span) {
   position: relative;
 }
-header nav a:after {
+header nav :is(a, span):after {
   content: "";
   position: absolute;
   bottom: 5px;
@@ -53,7 +53,11 @@ header nav a:after {
   transform: scaleX(0);
   transform-origin: left;
 }
-header nav a:is(:hover, :focus-visible):after {
+header nav :is(a, span):is(:hover, :focus-visible, :active) {
+  color: var(--gold);
+  text-shadow: 0 0 14px #ffad454d;
+}
+header nav :is(a, span):is(:hover, :focus-visible, :active):after {
   transform: scaleX(1);
 }
 h1 span {
@@ -168,7 +172,20 @@ h1 span {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  header nav a:after,
+  header nav :is(a, span) {
+    transition:
+      color 0.22s ease,
+      text-shadow 0.25s ease,
+      transform 0.25s ease;
+  }
+  header nav :is(a, span):is(:hover, :focus-visible) {
+    transform: translateY(-2px);
+  }
+  header nav :is(a, span):active {
+    transform: translateY(1px);
+    transition-duration: 0.08s;
+  }
+  header nav :is(a, span):after,
   header .pill,
   .brand img,
   header svg,
@@ -189,8 +206,7 @@ h1 span {
     transform: translate(2px, -2px);
   }
   .brand img,
-  header nav a,
-  header nav span,
+  header nav :is(a, span),
   header .pill,
   header summary,
   .fan .face,
@@ -202,16 +218,16 @@ h1 span {
   .brand img + img {
     --at: 0.065s;
   }
-  header nav a {
+  header nav :is(a, span) {
     --at: 0.1s;
   }
-  header nav a:nth-child(2) {
+  header nav :is(a, span):nth-child(2) {
     --at: 0.15s;
   }
-  header nav span:nth-child(3) {
+  header nav :is(a, span):nth-child(3) {
     --at: 0.2s;
   }
-  header nav span:nth-child(4) {
+  header nav :is(a, span):nth-child(4) {
     --at: 0.25s;
   }
   header .pill {
@@ -409,7 +425,6 @@ header:before {
 }
 header nav span {
   padding: 12px 0;
-  color: var(--muted);
   cursor: default;
 }
 header button.pill {
