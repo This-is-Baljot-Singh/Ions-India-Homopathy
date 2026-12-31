@@ -289,43 +289,6 @@ h1 {
   .hero {
     padding-top: 38px;
   }
-  .fan {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 9px;
-    margin: 34px 0 10px;
-  }
-  .fan a {
-    width: 100%;
-  }
-  .face {
-    min-height: 88px;
-    padding: 14px 36px 14px 16px;
-    display: grid;
-    grid-template-columns: 46px 1fr;
-    column-gap: 12px;
-    align-content: center;
-    border-radius: 15px;
-  }
-  .index {
-    display: none;
-  }
-  .face svg {
-    top: calc(50% - 10px);
-    right: 13px;
-  }
-  .bloom {
-    grid-row: span 2;
-    width: 100%;
-    height: 48px;
-  }
-  .face small {
-    margin-top: 4px;
-    font-size: 0.875rem;
-  }
-  .face strong {
-    font-size: 1.18rem;
-  }
   h1 {
     font-size: 16.4vw;
   }
@@ -434,42 +397,14 @@ h1 {
   font-size: 0.75em;
   color: var(--gold);
 }
-.growth p {
-  font-size: 0.9rem;
-  color: var(--muted);
-  margin: 20px 0;
-}
-.growth a,
-#preview a {
+
+.growth a {
   padding: 12px;
   color: var(--gold);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-#preview {
-  display: none;
-}
-#preview:target {
-  display: block;
-  position: fixed;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(92%, 410px);
-  padding: 24px;
-  background: #300807;
-  border: 1px solid var(--gold);
-  border-radius: 16px;
-  box-shadow: 0 14px 60px #190100cc;
-  z-index: 12;
-  text-align: center;
-}
-#preview a {
-  display: inline-block;
-}
-#preview p {
-  margin: 6px 0;
-}
+
 /* The next head follows the erasing tail by 400ms. Both reach the endpoint. */
 .trail {
   pointer-events: none;
@@ -584,21 +519,4 @@ h1 {
   .fan a:hover .bloom {
     transform: none;
   }
-}
-.playback {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  grid-area: 3/1;
-  background: #380907;
-  border: 1px solid var(--gold);
-  padding: 10px 20px;
-  min-height: 44px;
-  border-radius: 99px;
-  font-size: 1rem;
-  margin-top: 16px;
-}
-.playback:hover {
-  background: var(--gold);
-  color: #280807;
 }

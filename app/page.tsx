@@ -7,7 +7,7 @@ const leaves = [
   ["Chronic Conditions", "Explore homeopathic treatment", "topics"],
   ["The Glam Room", "Rediscover your prime", "skin"],
   ["Understanding Weakness", "Reclaim your strength", "fatigue"],
-  ["Treatment", "Clinic to doorstep", "care"],
+  ["Treatment", "What the evidence says", "homeopathy"],
 ];
 export default function Page() {
   return (
@@ -21,12 +21,12 @@ export default function Page() {
           <h1>
             <span>Dr. Umang</span> <span>Khanna</span>
           </h1>
-          <div className="fan">
+          <div className="fan" role="group" aria-label="Explore the practice">
             {leaves.map(([name, desc, target], i) => (
               <a
                 data-leaf={i}
                 key={name}
-                href={target === "care" ? "#preview" : "#" + target}
+                href={"#" + target}
                 data-destination={target}
               >
                 <div className="float">

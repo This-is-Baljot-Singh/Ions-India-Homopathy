@@ -36,6 +36,47 @@ try {
       "header layout " + width,
     );
   }
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.waitForTimeout(500);
+  assert.equal(await p.locator('button,#preview,[href="#preview"]').count(), 0);
+  assert.ok(
+    !/pending verification|preview/i.test(await p.locator("body").innerText()),
+  );
+  assert.ok(
+    await p
+      .locator(".fan")
+      .evaluate(
+        (e) =>
+          e.scrollWidth > e.clientWidth && e.children[0].offsetHeight > 230,
+      ),
+  );
+  for (const index of [0, 4, 2]) {
+    await p
+      .locator("[data-leaf]")
+      .nth(index)
+      .evaluate((e) =>
+        e.scrollIntoView({
+          inline: "center",
+          block: "nearest",
+          behavior: "instant",
+        }),
+      );
+    await p.waitForTimeout(180);
+    assert.ok(
+      await p
+        .locator("[data-leaf]")
+        .nth(index)
+        .evaluate(
+          (e) =>
+            Math.abs(
+              e.getBoundingClientRect().left +
+                e.offsetWidth / 2 -
+                innerWidth / 2,
+            ) < 3,
+        ),
+    );
+  }
+  await p.setViewportSize({ width: 1440, height: 900 });
   await p.waitForTimeout(1700);
   const art = p.locator(".bloom").first();
   const moving = () =>
@@ -57,10 +98,6 @@ try {
       .first()
       .evaluate((e) => getComputedStyle(e).transform.startsWith("matrix3d")),
   );
-  await p.getByRole("button", { name: "Pause card motion" }).click();
-  assert.ok(!(await moving()));
-  await p.getByRole("button", { name: "Resume card motion" }).click();
-  assert.ok(await moving());
   await p.emulateMedia({ reducedMotion: "reduce" });
   await p.waitForTimeout(200);
   assert.ok(!(await moving()));

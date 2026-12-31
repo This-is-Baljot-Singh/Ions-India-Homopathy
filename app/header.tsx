@@ -11,13 +11,9 @@ export default function Header() {
       {[
         ["Discover Us", "growth"],
         ["Diseases", "topics"],
-        ["Consult Care", "care"],
-        ["Contact", "contact"],
+        ["Homeopathy", "homeopathy"],
       ].map(([l, t]) => (
-        <a
-          key={t}
-          href={t === "growth" || t === "topics" ? "#" + t : "#preview"}
-        >
+        <a key={t} href={"#" + t}>
           {l}
         </a>
       ))}
@@ -47,8 +43,8 @@ export default function Header() {
         />
       </a>
       <nav>{links}</nav>
-      <a className="pill" href="#preview">
-        AI Next Gen <ArrowUpRight size={17} />
+      <a className="pill" href="#topics">
+        Explore topics <ArrowUpRight size={17} />
       </a>
       <details
         ref={menu}
@@ -59,10 +55,7 @@ export default function Header() {
         <summary>
           <Menu /> Menu
         </summary>
-        <nav onClick={close}>
-          {links}
-          <a href="#preview">AI Next Gen</a>
-        </nav>
+        <nav onClick={close}>{links}</nav>
       </details>
     </header>
   );

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Play, Pause } from "lucide-react";
+
 // Coordinates are measured in CSS pixels. No stretched viewBox or scaled stroke.
 function route(svg: SVGSVGElement, compact: boolean) {
   const r = svg.getBoundingClientRect();
@@ -109,15 +109,6 @@ export default function Path() {
           ))}
         </svg>
       </div>
-      <button
-        className="playback"
-        type="button"
-        style={{ visibility: d ? "visible" : "hidden" }}
-        onClick={() => setEnabled((v) => !v)}
-      >
-        {enabled ? <Pause size={15} /> : <Play size={15} />}
-        {enabled ? "Pause" : "Play"} animation
-      </button>
     </>
   );
 }

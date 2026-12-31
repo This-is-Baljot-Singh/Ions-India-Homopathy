@@ -86,21 +86,18 @@ for (const channel of ["chrome", "msedge"]) {
     const [tail, head] = await offsets(6500);
     assert.ok(tail < 0 && tail > -1 && head > 0 && head < 1);
     assert.ok(Math.abs((await offsets(9200))[1]) < 0.001);
-    await p.getByRole("button", { name: "Pause animation" }).click();
-    await p.getByRole("button", { name: "Play animation" }).click();
     await p.emulateMedia({ reducedMotion: "reduce" });
     await p.waitForSelector(".draw", { state: "detached" });
     await p.reload();
     await go();
     await p.waitForTimeout(300);
     assert.equal(await p.locator(".draw").count(), 0);
-    await p.getByRole("button", { name: "Play animation" }).click();
+    await p.emulateMedia({ reducedMotion: "no-preference" });
     await p.waitForSelector(".draw");
-    await p.getByRole("button", { name: "Pause animation" }).click();
     assert.deepEqual(errors, []);
     console.log(
       channel,
-      "geometry, overlap, 3 cycles, motion controls and reduced motion passed",
+      "geometry, overlap, 3 cycles, offscreen suspension and reduced motion passed",
     );
   } finally {
     await b.close();

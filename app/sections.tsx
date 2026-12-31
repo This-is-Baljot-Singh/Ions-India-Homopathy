@@ -36,16 +36,10 @@ export default function Sections() {
             </li>
           ))}
         </ol>
-        <p>Design preview · Figures pending verification</p>
+
         <a href="#topics">Explore health topics ↓</a>
       </section>
       <Education />
-      <aside id="preview" role="note">
-        <strong>Four-section preview</strong>
-        <p>This destination isn’t available yet.</p>
-        <a href="#home">Return to home</a>
-        <a href="#growth">See Growth ↓</a>
-      </aside>
     </>
   );
 }
