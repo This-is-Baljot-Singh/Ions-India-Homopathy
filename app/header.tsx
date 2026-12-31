@@ -33,8 +33,18 @@ export default function Header() {
       }}
     >
       <a className="brand" href="#home" onClick={close}>
-        <span />
-        Ions India <small>Homeopathy</small>
+        <img
+          src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/iih.webp`}
+          width="216"
+          height="217"
+          alt="IIH"
+        />
+        <img
+          src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/ions.webp`}
+          width="804"
+          height="229"
+          alt="Ions India Homeopathy"
+        />
       </a>
       <nav>{links}</nav>
       <a className="pill" href="#preview">

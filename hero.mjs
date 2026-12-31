@@ -1,0 +1,70 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+const b = await chromium.launch({ channel: "chrome" });
+try {
+  const p = await b.newPage();
+  await p.goto(process.argv[2]);
+  await p.evaluate(() => document.fonts.ready);
+  assert.equal(await p.locator(".brand img").count(), 2);
+  assert.ok(
+    await p.evaluate(() =>
+      [...document.querySelectorAll("main section")].every(
+        (e) =>
+          getComputedStyle(e).backgroundImage === "none" &&
+          getComputedStyle(e, "::before").content === "none",
+      ),
+    ),
+  );
+  for (const width of [320, 360, 390, 768, 960, 961, 1024, 1101, 1440, 1920]) {
+    await p.setViewportSize({ width, height: 900 });
+    assert.ok(
+      await p.evaluate(() => {
+        const [left, right] = [...document.querySelectorAll(".brand img")];
+        const menu = document.querySelector(
+          innerWidth <= 960 ? "header summary" : "header nav",
+        );
+        return (
+          left.naturalWidth &&
+          right.naturalWidth &&
+          left.getBoundingClientRect().right <
+            right.getBoundingClientRect().left &&
+          right.getBoundingClientRect().right <
+            menu.getBoundingClientRect().left &&
+          document.body.scrollWidth <= innerWidth
+        );
+      }),
+      "header layout " + width,
+    );
+  }
+  await p.waitForTimeout(1700);
+  const art = p.locator(".bloom").first();
+  const moving = () =>
+    art.evaluate((e) =>
+      e
+        .getAnimations({ subtree: true })
+        .some(
+          (a) =>
+            a.effect.getTiming().iterations === Infinity &&
+            a.playState === "running",
+        ),
+    );
+  assert.ok(await moving());
+  await p.locator("[data-leaf]").first().hover();
+  await p.waitForTimeout(450);
+  assert.ok(
+    await p
+      .locator(".face")
+      .first()
+      .evaluate((e) => getComputedStyle(e).transform.startsWith("matrix3d")),
+  );
+  await p.getByRole("button", { name: "Pause card motion" }).click();
+  assert.ok(!(await moving()));
+  await p.getByRole("button", { name: "Resume card motion" }).click();
+  assert.ok(await moving());
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await p.waitForTimeout(200);
+  assert.ok(!(await moving()));
+  console.log("Header, backgrounds, motion, tilt and accessibility OK");
+} finally {
+  await b.close();
+}

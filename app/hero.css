@@ -1,0 +1,378 @@
+/* One painting behind the entire document; no per-section fills. */
+body {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(
+      ellipse 68% clamp(500px, 78svh, 960px) at 50% min(50svh, 540px),
+      #d74514 0%,
+      #a6230b 37%,
+      transparent 95%
+    ),
+    radial-gradient(ellipse 68% 33% at 12% 62%, #8d1c0c, transparent),
+    radial-gradient(ellipse 82% 40% at 86% 83%, #861907, transparent),
+    linear-gradient(100deg, #330807, #5f1008 54%, #360705);
+}
+body:before {
+  opacity: 0.047;
+}
+header {
+  background: linear-gradient(180deg, #250404dd, #350706b3);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 12px 32px #34000020;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1vw, 15px);
+  --size: clamp(38px, 4vw, 54px);
+}
+.brand img {
+  display: block;
+  height: var(--size);
+  width: auto;
+  filter: drop-shadow(0 3px 6px #16000077);
+}
+.brand img:first-child {
+  border-radius: 12%;
+  box-shadow:
+    0 0 0 1px #f6bc7750,
+    0 5px 14px #21000080;
+}
+header nav a {
+  position: relative;
+}
+header nav a:after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+header nav a:is(:hover, :focus-visible):after {
+  transform: scaleX(1);
+}
+h1 span {
+  display: block;
+}
+.evidence {
+  padding-bottom: 102px;
+}
+.hero {
+  padding-bottom: 18px;
+}
+.motion-control {
+  display: none;
+  position: absolute;
+  right: var(--edge);
+  bottom: 18px;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  color: var(--gold);
+  border: 1px solid #ffd17a61;
+  background: #36030377;
+  box-shadow:
+    inset 0 1px 1px #fff2,
+    0 4px 10px #22000040;
+}
+.motion-control:hover {
+  background: #521006;
+}
+.face {
+  transform-style: preserve-3d;
+  box-shadow:
+    inset 0 1px 2px #fff3,
+    inset 0 -8px 20px #20020450,
+    0 3px 0 #4e0c04,
+    0 5px 0 #360503,
+    0 10px 12px #22000055,
+    0 22px 40px #1a000066;
+}
+.face:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(
+    ellipse at var(--gx, 28%) var(--gy, 14%),
+    #ffdb8b47,
+    transparent 65%
+  );
+  opacity: 0.35;
+}
+.bloom {
+  background-image: none;
+  position: relative;
+  filter: none;
+}
+.bloom:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  filter: drop-shadow(0 7px 3px #280000b0) drop-shadow(0 0 8px #ffad4840);
+}
+.face .bloom {
+  background-size: 0 0;
+}
+.face .bloom:before {
+  background-size: contain;
+}
+@keyframes ascend {
+  from {
+    opacity: 0;
+    translate: 0 23px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes headline {
+  from {
+    opacity: 0.16;
+    translate: 0 0.48em;
+    clip-path: inset(85% 0 0 0);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    clip-path: inset(-35% -15%);
+  }
+}
+@keyframes orbit {
+  from {
+    rotate: -9deg;
+    scale: 0.97;
+    translate: 0 2%;
+  }
+  to {
+    rotate: 17deg;
+    scale: 1.055;
+    translate: 0 -3%;
+  }
+}
+@keyframes drift {
+  from {
+    translate: 0 -3px;
+  }
+  to {
+    translate: 0 4px;
+  }
+}
+@keyframes glimmer {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 0.68;
+  }
+}
+@keyframes cue {
+  0%,
+  65%,
+  100% {
+    translate: 0 0;
+  }
+  80% {
+    translate: 0 4px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-control {
+    display: grid;
+  }
+  .hero[data-lite] .motion-control {
+    display: none;
+  }
+  header nav a:after,
+  header .pill,
+  .brand img,
+  header svg,
+  .face svg {
+    transition: transform 0.36s ease;
+  }
+  .brand:hover img:first-child {
+    transform: translateY(-2px) rotate(-4deg);
+  }
+  .brand:hover img + img {
+    transform: translateX(2px);
+  }
+  header .pill:hover {
+    transform: translateY(-2px);
+  }
+  header .pill:hover svg,
+  .fan a:is(:hover, :focus-visible) .face svg {
+    transform: translate(2px, -2px);
+  }
+  .brand img,
+  header nav a,
+  header .pill,
+  header summary,
+  .fan .face,
+  .face > *:not(.bloom),
+  .scroll,
+  .motion-control {
+    animation: ascend 0.68s cubic-bezier(0.21, 0.78, 0.21, 1) var(--at, 0s)
+      backwards;
+  }
+  .brand img + img {
+    --at: 0.065s;
+  }
+  header nav a {
+    --at: 0.1s;
+  }
+  header nav a:nth-child(2) {
+    --at: 0.15s;
+  }
+  header nav a:nth-child(3) {
+    --at: 0.2s;
+  }
+  header nav a:nth-child(4) {
+    --at: 0.25s;
+  }
+  header .pill {
+    --at: 0.3s;
+  }
+  h1 span {
+    animation: headline 0.85s cubic-bezier(0.18, 0.78, 0.26, 1) backwards;
+  }
+  h1 span + span {
+    animation-delay: 0.12s;
+  }
+  .fan a {
+    --at: 0.25s;
+    --phase: -2s;
+  }
+  .fan a:nth-child(2) {
+    --at: 0.32s;
+    --phase: -4s;
+  }
+  .fan a:nth-child(3) {
+    --at: 0.39s;
+    --phase: -1s;
+  }
+  .fan a:nth-child(4) {
+    --at: 0.46s;
+    --phase: -5s;
+  }
+  .fan a:nth-child(5) {
+    --at: 0.53s;
+    --phase: -3s;
+  }
+  .face > *:not(.bloom) {
+    animation-delay: calc(var(--at) + 0.08s);
+  }
+  .face small {
+    animation-delay: calc(var(--at) + 0.16s);
+  }
+  .scroll,
+  .motion-control {
+    --at: 0.7s;
+  }
+  .hero:not([data-lite]) .bloom:before {
+    animation: orbit 6s ease-in-out var(--phase) alternate infinite;
+  }
+  .hero:not([data-lite]) .face:before {
+    animation: glimmer 4s ease-in-out var(--phase) alternate infinite;
+  }
+  .scroll svg {
+    animation: cue 3.2s ease-in-out infinite;
+  }
+  @media (min-width: 1101px) {
+    .hero:not([data-lite]) .float {
+      animation: drift 4.5s ease-in-out var(--phase) alternate infinite;
+    }
+  }
+  .hero:is([data-away], :has(.motion-control[data-paused="true"]))
+    :is(.float, .scroll svg),
+  .hero:is([data-away], :has(.motion-control[data-paused="true"]))
+    :is(.face, .bloom):before {
+    animation-play-state: paused;
+  }
+  .fan a:active .face {
+    transform: scale(0.985);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .fan a:is(:hover, :focus-visible) {
+      z-index: 2;
+    }
+    .fan a:is(:hover, :focus-visible) .face {
+      transform: perspective(900px) translateY(-9px)
+        rotateX(var(--tilt-x, 3deg)) rotateY(var(--tilt-y, -2deg))
+        translateZ(8px);
+      border-color: #ffcf89;
+    }
+    .fan a:is(:hover, :focus-visible) .bloom {
+      transform: translateZ(27px) scale(1.07);
+    }
+    .face strong,
+    .face small,
+    .face .index {
+      transform: translateZ(7px);
+    }
+    .face svg {
+      transform: translateZ(12px);
+    }
+  }
+}
+@media (max-width: 960px) {
+  .brand {
+    --size: clamp(32px, 10vw, 45px);
+  }
+  .hero {
+    min-height: calc(100svh - 68px);
+  }
+  .evidence {
+    padding-bottom: 96px;
+  }
+}
+@media (max-width: 767px) {
+  .fan {
+    gap: 14px;
+  }
+  .face {
+    box-shadow:
+      inset 0 1px #fff2,
+      inset 0 -5px 12px #20020440,
+      0 3px 0 #420604,
+      0 8px 14px #21000055;
+  }
+}
+@media (prefers-reduced-data: reduce) {
+  .hero *,
+  header *,
+  .hero *:before {
+    animation: none !important;
+  }
+  .motion-control {
+    display: none;
+  }
+}
+.float {
+  height: 100%;
+  pointer-events: none;
+}
+header {
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  isolation: isolate;
+}
+header:before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -28px;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(180deg, #260404ed, #350606be 64%, transparent);
+  backdrop-filter: blur(16px);
+  mask-image: linear-gradient(#000 66%, transparent);
+}

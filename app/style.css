@@ -72,25 +72,6 @@ header details:not([open]) nav,
 header details {
   display: none;
 }
-.brand {
-  display: grid;
-  grid-template-columns: 48px auto;
-  font-size: 1.48rem;
-  line-height: 1.05;
-  font-weight: 650;
-  letter-spacing: -0.04em;
-}
-.brand small {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  font-weight: 480;
-  margin-top: 4px;
-}
-.brand span {
-  background: url(../public/bloom2.svg) center left/42px no-repeat;
-  grid-row: span 2;
-}
 nav,
 .pill,
 summary {
@@ -130,16 +111,8 @@ summary {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(
-    ellipse 70% 54% at 49% 45%,
-    #ef561b 0%,
-    #b12b0e 38%,
-    #731606 70%,
-    transparent 100%
-  );
 }
-.hero:before,
-.growth:before {
+body:before {
   content: "";
   position: absolute;
   inset: 0;
@@ -203,7 +176,6 @@ h1 {
   transition:
     transform 0.25s,
     border-color 0.25s;
-  animation: rise 0.55s ease-out backwards;
 }
 .index {
   border: 1px solid #ffc99766;
@@ -256,12 +228,7 @@ h1 {
 .scroll svg {
   color: var(--gold);
 }
-@keyframes rise {
-  from {
-    transform: translateY(24px);
-    opacity: 0.6;
-  }
-}
+
 @media (hover: hover) {
   .fan a:hover .face,
   .fan a:focus-visible .face {
@@ -362,28 +329,17 @@ h1 {
   h1 {
     font-size: 16.4vw;
   }
-  .brand {
-    font-size: 1.25rem;
-  }
-  .brand small {
-    font-size: 0.6rem;
-  }
 }
 .growth {
   position: relative;
   isolation: isolate;
-  background: radial-gradient(
-    ellipse at 50% 45%,
-    #a82a0c,
-    #5b0b06 55%,
-    #300807 78%
-  );
+
   text-align: center;
   display: grid;
   grid-template-columns: 100%;
   justify-items: center;
-  padding: 80px var(--edge) 56px;
-  min-height: 88svh;
+  padding: clamp(34px, 4vw, 64px) var(--edge) clamp(28px, 3vw, 50px);
+
   align-content: center;
 }
 .growth h2,
@@ -566,7 +522,7 @@ h1 {
 }
 @media (max-width: 959px) {
   .growth {
-    padding-top: 48px;
+    padding-top: 26px;
   }
   .growth h2 {
     margin-bottom: 25px;
