@@ -14,7 +14,10 @@ export default function Header() {
         ["Consult Care", "care"],
         ["Contact", "contact"],
       ].map(([l, t]) => (
-        <a key={t} href={t === "growth" ? "#growth" : "#preview"}>
+        <a
+          key={t}
+          href={t === "growth" || t === "topics" ? "#" + t : "#preview"}
+        >
           {l}
         </a>
       ))}

@@ -1,3 +1,4 @@
+import Education from "./education";
 import {
   Globe,
   CalendarDays,
@@ -36,10 +37,11 @@ export default function Sections() {
           ))}
         </ol>
         <p>Design preview · Figures pending verification</p>
-        <a href="#home">Back to top ↑</a>
+        <a href="#topics">Explore health topics ↓</a>
       </section>
+      <Education />
       <aside id="preview" role="note">
-        <strong>Two-section preview</strong>
+        <strong>Four-section preview</strong>
         <p>This destination isn’t available yet.</p>
         <a href="#home">Return to home</a>
         <a href="#growth">See Growth ↓</a>

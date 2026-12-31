@@ -26,7 +26,7 @@ export default function Page() {
               <a
                 data-leaf={i}
                 key={name}
-                href="#preview"
+                href={target === "care" ? "#preview" : "#" + target}
                 data-destination={target}
               >
                 <div className="face">

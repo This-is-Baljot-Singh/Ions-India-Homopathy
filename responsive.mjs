@@ -8,7 +8,7 @@ try {
     if (r.status() >= 400) failures.push(r.url());
   });
   await p.goto(process.argv[2] || "http://127.0.0.1:3177");
-  assert.equal(await p.locator("main section").count(), 2);
+  assert.equal(await p.locator("main section").count(), 4);
   assert.ok(
     await p.evaluate(
       () =>
@@ -35,7 +35,7 @@ try {
         ),
         `Closed overlay at ${width}`,
       );
-      await p.locator("summary").click();
+      await p.locator("header summary").click();
       assert.ok(await p.locator("details nav").isVisible());
       await p.keyboard.press("Escape");
       assert.ok(await p.locator("details nav").isHidden());
@@ -44,7 +44,23 @@ try {
   }
   await p.locator(".scroll").click();
   assert.ok(p.url().endsWith("#growth"));
-  assert.equal(await p.locator(".growth.draw").count(), 0);
+  assert.equal(await p.locator(".trail.draw").count(), 0);
+  await p.locator(".more summary").first().click();
+  assert.equal(await p.locator("[data-topic]:visible").count(), 20);
+  for (const item of await p.locator("[data-topic]").all()) {
+    await item.locator("summary").click();
+    assert.ok(await item.locator("p").isVisible());
+    await item.locator("summary").click();
+  }
+  await p.locator(".more > summary").click();
+  for (const key of ["skin", "fatigue"]) {
+    await p.locator(`[data-destination=${key}]`).click();
+    await p.waitForTimeout(200);
+    assert.ok(
+      await p.locator(`#${key}`).evaluate((el) => el.closest("details").open),
+      key,
+    );
+  }
   assert.deepEqual(failures, []);
 } finally {
   await browser.close();

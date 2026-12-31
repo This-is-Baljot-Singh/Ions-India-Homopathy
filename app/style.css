@@ -514,30 +514,54 @@ h1 {
 #preview p {
   margin: 6px 0;
 }
-.draw path {
-  stroke-dasharray: 1;
-  animation: trace 3.8s linear both;
+/* The next head follows the erasing tail by 400ms. Both reach the endpoint. */
+.trail {
+  pointer-events: none;
+  min-width: 0;
 }
-.draw .medal {
-  animation: glint 0.55s var(--delay);
+.trail svg {
+  display: block;
+  overflow: visible;
+  filter: none;
 }
-.draw strong span {
-  animation: rise 0.25s var(--delay);
+.trail path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rail {
+  stroke: #ffbd65;
+  opacity: 0.26;
+  stroke-width: 1.5;
+}
+.beam {
+  stroke: #ffe09b;
+  stroke-width: 2.4;
+  filter: drop-shadow(0 0 4px #ff9e29);
+}
+.trail:not(.draw) .beam:last-child {
+  display: none;
+}
+.draw .beam {
+  stroke-dasharray: 1 1;
+  animation: trace 10s linear infinite both;
+}
+.draw .beam:last-child {
+  animation-delay: 5s;
+}
+.draw.idle .beam {
+  animation-play-state: paused;
 }
 @keyframes trace {
-  from {
+  0% {
     stroke-dashoffset: 1;
   }
-  to {
+  40%,
+  46% {
     stroke-dashoffset: 0;
   }
-}
-@keyframes glint {
-  50% {
-    box-shadow:
-      0 0 32px #ffab36,
-      inset 0 0 20px #ffbc59;
-    transform: scale(1.1);
+  86%,
+  100% {
+    stroke-dashoffset: -1;
   }
 }
 @media (max-width: 959px) {
@@ -549,7 +573,7 @@ h1 {
   }
   .growth ol,
   .trail {
-    height: 600px;
+    height: max(680px, 40rem);
     max-width: 480px;
   }
   .growth ol {
@@ -562,12 +586,12 @@ h1 {
     width: 100%;
     height: 20%;
     display: grid;
-    grid-template-columns: 42% 58%;
+    grid-template-columns: 46% 54%;
     justify-items: center;
     gap: 0;
   }
   .growth li:nth-child(even) {
-    grid-template-columns: 58% 42%;
+    grid-template-columns: 54% 46%;
   }
   .growth li:nth-child(even) .medal {
     grid-column: 2;
@@ -594,10 +618,31 @@ h1 {
   html {
     scroll-behavior: auto;
   }
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
+  .face,
+  .bloom {
+    animation: none;
+    transition: none;
   }
+  .fan a:hover .face,
+  .fan a:focus-visible .face,
+  .fan a:hover .bloom {
+    transform: none;
+  }
+}
+.playback {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  grid-area: 3/1;
+  background: #380907;
+  border: 1px solid var(--gold);
+  padding: 10px 20px;
+  min-height: 44px;
+  border-radius: 99px;
+  font-size: 1rem;
+  margin-top: 16px;
+}
+.playback:hover {
+  background: var(--gold);
+  color: #280807;
 }

@@ -1,6 +1,7 @@
 import "@fontsource-variable/outfit";
 import "@fontsource-variable/playfair-display";
 import "./style.css";
+import "./finish.css";
 export const metadata = {
   title: "Dr. Umang Khanna | Ions India Homeopathy",
   description:
