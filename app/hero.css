@@ -190,6 +190,7 @@ h1 span {
   }
   .brand img,
   header nav a,
+  header nav span,
   header .pill,
   header summary,
   .fan .face,
@@ -207,10 +208,10 @@ h1 span {
   header nav a:nth-child(2) {
     --at: 0.15s;
   }
-  header nav a:nth-child(3) {
+  header nav span:nth-child(3) {
     --at: 0.2s;
   }
-  header nav a:nth-child(4) {
+  header nav span:nth-child(4) {
     --at: 0.25s;
   }
   header .pill {
@@ -405,4 +406,22 @@ header:before {
   .fan .float {
     transform: none;
   }
+}
+header nav span {
+  padding: 12px 0;
+  color: var(--muted);
+  cursor: default;
+}
+header button.pill {
+  border: 0;
+  cursor: default;
+  opacity: 1;
+}
+header details .pill {
+  width: fit-content;
+  margin: 10px 0 0;
+}
+header details[open] nav {
+  max-height: calc(100svh - 68px);
+  overflow: auto;
 }

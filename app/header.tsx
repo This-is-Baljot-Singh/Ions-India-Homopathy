@@ -6,17 +6,21 @@ export default function Header() {
   function close() {
     if (menu.current) menu.current.open = false;
   }
+  const chatbot = (
+    <button className="pill" type="button" disabled title="Chatbot coming soon">
+      AI Next Gen <ArrowUpRight size={17} aria-hidden="true" />
+    </button>
+  );
   const links = (
     <>
-      {[
-        ["Discover Us", "growth"],
-        ["Diseases", "topics"],
-        ["Homeopathy", "homeopathy"],
-      ].map(([l, t]) => (
-        <a key={t} href={"#" + t}>
-          {l}
-        </a>
-      ))}
+      <a href="#growth">Discover Us</a>
+      <a href="#topics">Diseases</a>
+      <span aria-disabled="true" title="Consultation booking coming soon">
+        Consult Care
+      </span>
+      <span aria-disabled="true" title="Contact details coming soon">
+        Contact
+      </span>
     </>
   );
   return (
@@ -43,9 +47,7 @@ export default function Header() {
         />
       </a>
       <nav>{links}</nav>
-      <a className="pill" href="#topics">
-        Explore topics <ArrowUpRight size={17} />
-      </a>
+      {chatbot}
       <details
         ref={menu}
         onBlur={(e) => {
@@ -55,7 +57,10 @@ export default function Header() {
         <summary>
           <Menu /> Menu
         </summary>
-        <nav onClick={close}>{links}</nav>
+        <nav onClick={close}>
+          {links}
+          {chatbot}
+        </nav>
       </details>
     </header>
   );

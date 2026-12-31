@@ -5,6 +5,23 @@ try {
   const p = await b.newPage();
   await p.goto(process.argv[2]);
   await p.evaluate(() => document.fonts.ready);
+  for (const width of [1440, 390]) {
+    await p.setViewportSize({ width, height: 844 });
+    if (width === 390) await p.locator("header summary").click();
+    const labels = await p
+      .locator("header nav:visible > :not(.pill)")
+      .allTextContents();
+    assert.deepEqual(labels, [
+      "Discover Us",
+      "Diseases",
+      "Consult Care",
+      "Contact",
+    ]);
+    const chat = p.getByRole("button", { name: "AI Next Gen" });
+    assert.ok(await chat.isVisible());
+    assert.ok(await chat.isDisabled());
+    if (width === 390) await p.keyboard.press("Escape");
+  }
   assert.equal(await p.locator(".brand img").count(), 2);
   assert.ok(
     await p.evaluate(() =>
@@ -38,7 +55,10 @@ try {
   }
   await p.setViewportSize({ width: 390, height: 844 });
   await p.waitForTimeout(500);
-  assert.equal(await p.locator('button,#preview,[href="#preview"]').count(), 0);
+  assert.equal(
+    await p.locator('main button,#preview,[href="#preview"]').count(),
+    0,
+  );
   assert.ok(
     !/pending verification|preview/i.test(await p.locator("body").innerText()),
   );
