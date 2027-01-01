@@ -12,14 +12,34 @@ export default function HeroMotion() {
     const lowData = (
       navigator as Navigator & { connection?: { saveData?: boolean } }
     ).connection?.saveData;
-    hero.toggleAttribute("data-lite", !!lowData);
-    const observer =
-      typeof IntersectionObserver === "function"
-        ? new IntersectionObserver(([entry]) =>
-            hero.toggleAttribute("data-away", !entry.isIntersecting),
-          )
-        : null;
-    observer?.observe(hero);
+    const sky = document.querySelector<HTMLElement>(".atmosphere")!;
+    const light = sky.querySelector<HTMLElement>(".light")!;
+    sky.toggleAttribute("data-lite", !!lowData);
+    const reduced = matchMedia("(prefers-reduced-motion:reduce)");
+    let scrollFrame = 0,
+      previous = -1;
+    function scatter() {
+      scrollFrame = 0;
+      const progress = reduced.matches
+        ? 0
+        : Math.min(1, Math.max(0, window.scrollY / hero.offsetHeight / 0.77));
+      if (previous === progress) return;
+      previous = progress;
+      const amount = progress * progress * (3 - 2 * progress);
+      hero.style.setProperty("--spread", String(amount));
+      hero.style.setProperty(
+        "--fade",
+        String(Math.min(1, (1 - amount) * 1.65)),
+      );
+      hero.toggleAttribute("data-departed", progress >= 0.94);
+    }
+    function onPageScroll() {
+      if (!scrollFrame) scrollFrame = requestAnimationFrame(scatter);
+    }
+    scatter();
+    window.addEventListener("scroll", onPageScroll, { passive: true });
+    window.addEventListener("resize", onPageScroll);
+    reduced.addEventListener("change", onPageScroll);
     const fan = hero.querySelector<HTMLElement>(".fan")!;
     const cards = Array.from(fan.querySelectorAll<HTMLElement>(".float"));
     const mobile = matchMedia("(max-width:767px)");
@@ -57,25 +77,31 @@ export default function HeroMotion() {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         halo.style.transform = `translate3d(${e.clientX - 16}px,${e.clientY - 16}px,0)`;
-        halo.style.opacity = "1";
+        halo.style.opacity = hero.contains(e.target as Node) ? "1" : "0";
+        light.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0) translate(-50%,-50%)`;
+        light.style.opacity = "1";
       });
     }
     function reset() {
       cancelAnimationFrame(frame);
       halo.style.opacity = "0";
+      light.style.opacity = "0";
     }
-    hero.addEventListener("pointermove", track);
-    hero.addEventListener("pointerleave", reset);
+    document.addEventListener("pointermove", track);
+    document.documentElement.addEventListener("pointerleave", reset);
     fine.addEventListener("change", reset);
     return () => {
       reset();
-      observer?.disconnect();
+      cancelAnimationFrame(scrollFrame);
+      window.removeEventListener("scroll", onPageScroll);
+      window.removeEventListener("resize", onPageScroll);
+      reduced.removeEventListener("change", onPageScroll);
       cancelAnimationFrame(update);
       mobile.removeEventListener("change", initialize);
       fan.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
-      hero.removeEventListener("pointermove", track);
-      hero.removeEventListener("pointerleave", reset);
+      document.removeEventListener("pointermove", track);
+      document.documentElement.removeEventListener("pointerleave", reset);
       fine.removeEventListener("change", reset);
     };
   }, []);

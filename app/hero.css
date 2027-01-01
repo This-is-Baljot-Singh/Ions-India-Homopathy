@@ -2,16 +2,7 @@
 body {
   position: relative;
   isolation: isolate;
-  background:
-    radial-gradient(
-      ellipse 68% clamp(500px, 78svh, 960px) at 50% min(50svh, 540px),
-      #bd370f 0%,
-      #901b09 37%,
-      transparent 95%
-    ),
-    radial-gradient(ellipse 68% 33% at 12% 62%, #79160a, transparent),
-    radial-gradient(ellipse 82% 40% at 86% 83%, #751304, transparent),
-    linear-gradient(100deg, #1c0306, #4c0a07 54%, #1e0305);
+  background: #330504;
 }
 body:before {
   opacity: 0.047;

@@ -15,6 +15,10 @@ export default function Page() {
       <a href="#home" className="skip">
         Skip to content
       </a>
+      <div className="atmosphere" aria-hidden="true">
+        <div className="clouds" />
+        <div className="light" />
+      </div>
       <Header />
       <main id="home">
         <section className="hero">

@@ -53,7 +53,12 @@ export default function Path() {
         connection?: EventTarget & { saveData: boolean };
       }
     ).connection;
-    const sync = () => setEnabled(!media.matches && !connection?.saveData);
+    const section = list.closest("section")!;
+    const sync = () => {
+      const motion = !media.matches && !connection?.saveData;
+      setEnabled(motion);
+      section.toggleAttribute("data-motion", motion);
+    };
     let saving = connection?.saveData;
     function change() {
       if (saving !== connection?.saveData) {
@@ -67,14 +72,16 @@ export default function Path() {
     let inView = !window.IntersectionObserver;
     const visibility = () => {
       setVisible(inView && !document.hidden);
-      if (inView && !document.hidden)
-        list.closest("section")?.setAttribute("data-entered", "");
+      section.toggleAttribute("data-entered", inView && !document.hidden);
     };
     const observer = window.IntersectionObserver
-      ? new IntersectionObserver(([entry]) => {
-          inView = entry.isIntersecting;
-          visibility();
-        })
+      ? new IntersectionObserver(
+          ([entry]) => {
+            inView = entry.isIntersecting && entry.intersectionRatio >= 0.24;
+            visibility();
+          },
+          { threshold: [0, 0.24] },
+        )
       : null;
     observer?.observe(list);
     document.addEventListener("visibilitychange", visibility);
