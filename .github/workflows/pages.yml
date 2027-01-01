@@ -23,6 +23,15 @@ jobs:
       - run: npm run build && npm test
         env:
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+      - name: Check mobile WebKit before publishing
+        run: |
+          npx playwright install --with-deps webkit
+          mkdir -p "$RUNNER_TEMP/site"
+          ln -s "$PWD/out" "$RUNNER_TEMP/site/${{ github.event.repository.name }}"
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" &
+          server=$!
+          trap 'kill "$server"' EXIT
+          node performance.mjs "http://127.0.0.1:4173/${{ github.event.repository.name }}/" ci
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out

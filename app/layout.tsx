@@ -1,4 +1,11 @@
-import "@fontsource-variable/outfit";
+import localFont from "next/font/local";
+const outfit = localFont({
+  src: "../node_modules/@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2",
+  weight: "100 900",
+  display: "swap",
+  preload: true,
+  variable: "--outfit",
+});
 import "@fontsource-variable/playfair-display";
 import "./style.css";
 import "./finish.css";
@@ -13,7 +20,7 @@ export const metadata = {
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={outfit.variable}>
       <body>{children}</body>
     </html>
   );

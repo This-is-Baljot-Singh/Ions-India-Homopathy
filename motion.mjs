@@ -121,7 +121,7 @@ for (const channel of ["chrome", "msedge"]) {
               ).length,
             ];
           },
-          cycle * 13000 + t,
+          (cycle + t / 13000) * 8000,
         );
         assert.ok(Math.abs(sample[0] - Math.max(0, 1 - t / 10500)) < 0.01);
         assert.equal(sample[1], t === 1200 ? 0 : t === 4700 ? 2 : 5);

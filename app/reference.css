@@ -48,9 +48,8 @@ header nav {
   inset: -6%;
   background:
     linear-gradient(0deg, #2001038c, transparent 38%, #3500038c),
-    url(../public/atmosphere.webp) center/cover;
+    url(../public/clouds.webp) center/cover;
   opacity: 0.63;
-  filter: blur(8px);
 }
 .light {
   position: absolute;
@@ -309,11 +308,13 @@ header nav {
     margin-bottom: clamp(28px, 5svh, 52px);
   }
   .hero .fan {
+    position: relative;
+    height: calc(var(--height) + 90px);
     width: 100%;
     display: flex;
-    overflow-x: auto;
+    overflow: clip;
     gap: 10px;
-    padding: 16px;
+    padding: 43px calc((100% - var(--width)) / 2) 47px;
     --width: clamp(199px, 59vw, 290px);
     --height: clamp(255px, min(76vw, 39svh), 350px);
   }
@@ -323,7 +324,6 @@ header nav {
     translate: none;
     rotate: none;
     opacity: 1;
-    touch-action: pan-y pinch-zoom;
     -webkit-tap-highlight-color: transparent;
   }
   .hero .fan[data-loop] {
@@ -420,19 +420,13 @@ header nav {
 }
 @keyframes ignite {
   0% {
-    opacity: 0.02;
-    filter: brightness(0.05);
+    opacity: 0;
   }
   16% {
-    opacity: 0.86;
-    filter: brightness(1.8) blur(8px);
-  }
-  55% {
-    filter: brightness(1.2) blur(8px);
+    opacity: 1;
   }
   100% {
     opacity: 0.63;
-    filter: brightness(1) blur(8px);
   }
 }
 @keyframes smoke {
@@ -485,7 +479,7 @@ header nav {
     left: 1%;
     translate: 0 -50%;
     font:
-      710 22vw/0.94 "Outfit Variable",
+      710 22vw/0.94 var(--outfit),
       Arial,
       sans-serif;
     letter-spacing: -0.07em;
@@ -575,7 +569,7 @@ header nav {
     top: calc(50% + clamp(42px, 6.2vh, 65px));
     writing-mode: horizontal-tb;
     font:
-      680 clamp(1.45rem, 2.55vw, 3.8rem)/1 "Outfit Variable",
+      680 clamp(1.45rem, 2.55vw, 3.8rem)/1 var(--outfit),
       Arial,
       sans-serif;
     letter-spacing: -0.03em;
@@ -599,7 +593,7 @@ header nav {
   @media (prefers-reduced-motion: no-preference) {
     .growth[data-motion][data-entered] .arc {
       stroke-dasharray: 1 1;
-      animation: drawArc 4.8s ease-in-out infinite both;
+      animation: drawArc 3.2s ease-in-out infinite both;
     }
     .wave g:nth-of-type(2) {
       --lag: 0.1s;
@@ -649,7 +643,7 @@ header nav {
     opacity: 0;
   }
   .growth[data-motion][data-entered] .ordinal {
-    animation: pulseNode 4.8s ease-in-out infinite var(--delay);
+    animation: pulseNode 3.2s ease-in-out infinite var(--delay);
   }
 }
 @keyframes pulseNode {
@@ -733,5 +727,47 @@ header nav {
 
   .growth .metric {
     white-space: nowrap;
+  }
+}
+@media (max-width: 767px) {
+  .hero .fan .face {
+    backdrop-filter: none;
+  }
+  .hero .fan:not([data-loop]) {
+    scroll-snap-type: x mandatory;
+  }
+  .hero .fan:not([data-loop]) a {
+    scroll-snap-align: center;
+  }
+}
+@media (max-width: 959px) {
+  header:before {
+    backdrop-filter: none;
+    background: linear-gradient(#260404ed, #350606b0 60%, transparent);
+  }
+}
+@supports (content-visibility: auto) {
+  .evidence {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 710px;
+  }
+}
+/* Restore native swiping if hydration is unavailable. */
+@media (max-width: 767px) {
+  .hero .fan:not([data-loop]) {
+    animation: native-track 0s 3s forwards;
+  }
+}
+@keyframes native-track {
+  to {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+}
+@media (max-width: 767px) and (scripting: none) {
+  .hero .fan:not([data-loop]) {
+    overflow-x: auto;
+    overflow-y: hidden;
+    animation: none;
   }
 }

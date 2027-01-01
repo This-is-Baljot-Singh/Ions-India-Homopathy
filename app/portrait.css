@@ -25,12 +25,14 @@
     top: 7.1%;
     width: 100%;
     font:
-      650 20cqw/1.12 "Outfit Variable",
+      650 20cqw/1.12 var(--outfit),
       Arial,
       sans-serif;
     color: var(--cream);
     letter-spacing: -0.055em;
-    text-shadow: 0 3px 14px #30030466;
+    text-shadow: none;
+    filter: none;
+    opacity: 1;
   }
   .growth-stage .trail,
   .growth-stage ol {
@@ -52,8 +54,7 @@
     stroke: var(--gold);
     stroke-width: 3.2;
     stroke-linecap: round;
-    filter: drop-shadow(0 0 2px var(--gold)) drop-shadow(0 0 5px #bd310d)
-      drop-shadow(0 0 9px #7b1609);
+    filter: drop-shadow(0 0 3px #ffa32e);
   }
   .spark,
   .tip {
@@ -124,7 +125,7 @@
     height: auto;
     width: 32%;
     font:
-      500 5.2cqw/1.14 "Outfit Variable",
+      500 5.2cqw/1.14 var(--outfit),
       Arial,
       sans-serif;
     color: var(--cream);
@@ -142,7 +143,7 @@
     color: inherit;
     white-space: nowrap;
     font:
-      650 9.2cqw/1 "Outfit Variable",
+      650 9.2cqw/1 var(--outfit),
       Arial,
       sans-serif;
     letter-spacing: -0.035em;
@@ -170,16 +171,14 @@
   }
   .draw .beam {
     stroke-dasharray: 1 1;
-    animation: follow 13s linear infinite both;
+    animation: follow 8s linear infinite both;
   }
   .growth-stage:has(.draw) li,
   .draw .spark {
     opacity: 0;
   }
-  .growth-stage:has(.draw) h2 {
-    animation: gold 13s ease-out infinite both;
-  }
-  .growth-stage:has(.idle) :is(.beam, .spark, li, h2) {
+
+  .trail.idle .beam {
     animation-play-state: paused;
   }
   @keyframes follow {
@@ -194,20 +193,6 @@
     100% {
       stroke-dashoffset: 0;
       opacity: 0;
-    }
-  }
-  @keyframes gold {
-    0% {
-      opacity: 0.2;
-      filter: blur(4px);
-    }
-    6%,
-    98% {
-      opacity: 1;
-      filter: drop-shadow(0 3px 4px #400000d9);
-    }
-    100% {
-      opacity: 0.2;
     }
   }
 }

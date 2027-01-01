@@ -14,7 +14,7 @@ body {
   background: #300807;
   color: var(--cream);
   font:
-    400 1.1rem/1.5 "Outfit Variable",
+    400 1.1rem/1.5 var(--outfit),
     Arial,
     sans-serif;
 }
@@ -105,7 +105,7 @@ body:before {
   content: "";
   position: absolute;
   inset: 0;
-  background: url(../public/grain.png);
+  background: url(../public/grain.webp);
   opacity: 0.07;
   pointer-events: none;
   z-index: -1;

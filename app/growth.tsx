@@ -24,7 +24,10 @@ export default function Path() {
     ).connection;
     const section = list.closest("section")!;
     const sync = () => {
-      const motion = !media.matches && !connection?.saveData;
+      const motion =
+        !media.matches &&
+        !connection?.saveData &&
+        typeof svg.getAnimations === "function";
       setEnabled(motion);
       section.toggleAttribute("data-motion", motion);
     };
@@ -82,24 +85,31 @@ export default function Path() {
         return;
       }
       if (!visible) return;
+      const animation = line.getAnimations()[0];
+      if (!animation) {
+        clear();
+        setEnabled(false);
+        return;
+      }
+      // Run the source cues on the beam's own clock, including after tab suspension.
+      const duration = Number(animation.effect!.getTiming().duration);
       const length = line.getTotalLength();
+      let lastPoint = -1;
       function tick() {
-        const anim = line.getAnimations()[0];
-        if (anim) {
-          const ms = Number(anim.currentTime) % 13000;
-          for (const { el, at } of cues) {
-            const opacity = String(
-              Math.max(0, Math.min(1, (ms - at) / 280, (13000 - ms) / 350)),
-            );
-            if (el.style.opacity !== opacity) el.style.opacity = opacity;
-          }
-          const progress = Math.min(
-            1,
-            (Number(anim.currentTime) % 13000) / 10500,
+        const ms =
+          ((Number(animation.currentTime) % duration) * 13000) / duration;
+        for (const { el, at } of cues) {
+          const opacity = String(
+            Math.max(0, Math.min(1, (ms - at) / 280, (13000 - ms) / 350)),
           );
-          const pos = line.getPointAtLength(length * progress);
+          if (el.style.opacity !== opacity) el.style.opacity = opacity;
+        }
+        const distance = Math.min(length, (ms / 10500) * length);
+        if (distance !== lastPoint) {
+          const pos = line.getPointAtLength(distance);
           tip.setAttribute("transform", `translate(${pos.x} ${pos.y})`);
-          tip.style.opacity = progress >= 1 ? "0" : "1";
+          tip.style.opacity = distance >= length ? "0" : "1";
+          lastPoint = distance;
         }
         id = requestAnimationFrame(tick);
       }
