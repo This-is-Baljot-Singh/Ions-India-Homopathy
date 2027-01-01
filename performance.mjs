@@ -106,17 +106,37 @@ if (mode === "bench") {
             "8s",
           );
           if (width === 390) {
+            const stats = () =>
+              p.evaluate(() => {
+                const line = document.querySelector(".beam"),
+                  anim = line.getAnimations()[0];
+                return {
+                  active: line.closest(".trail").className,
+                  clock: anim?.currentTime,
+                  duration: anim?.effect.getComputedTiming().duration,
+                  metrics: [...document.querySelectorAll(".growth li")].map(
+                    (el) => getComputedStyle(el).opacity,
+                  ),
+                  visibility: document.visibilityState,
+                  scrollY,
+                };
+              });
             await p.waitForTimeout(1600);
-            assert.equal(
-              (await p
-                .locator(".growth li")
-                .evaluateAll(
-                  (els) =>
-                    els.filter((el) => +getComputedStyle(el).opacity > 0.9)
-                      .length,
-                )) > 0,
-              true,
-            );
+            console.log("iPhone 14 playback", await stats(), errors);
+            try {
+              await p.waitForFunction(
+                () =>
+                  [...document.querySelectorAll(".growth li")].every(
+                    (el) => Number(getComputedStyle(el).opacity) > 0.9,
+                  ),
+                null,
+                { timeout: 11000 },
+              );
+            } catch (error) {
+              console.log("Timeout", await stats(), errors);
+              throw error;
+            }
+            assert.deepEqual(await style(), ["none", "1", "none"]);
             await p.screenshot({
               path: `../ions-review/${engine.name()}-growth.png`,
             });
@@ -135,7 +155,10 @@ if (mode === "bench") {
       });
       await fallback.route("**/*.woff2", (r) => r.abort());
       await fallback.goto(url);
-      assert.equal(await fallback.locator(".growth li .unit:visible").count(), 5);
+      assert.equal(
+        await fallback.locator(".growth li .unit:visible").count(),
+        5,
+      );
       assert.ok(await fallback.locator("h1").isVisible());
       console.log(
         engine.name(),

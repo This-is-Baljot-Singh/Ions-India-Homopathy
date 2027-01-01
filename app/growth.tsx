@@ -92,7 +92,8 @@ export default function Path() {
         return;
       }
       // Run the source cues on the beam's own clock, including after tab suspension.
-      const duration = Number(animation.effect!.getTiming().duration);
+      const duration =
+        Number(animation.effect!.getComputedTiming().duration) || 8000;
       const length = line.getTotalLength();
       let lastPoint = -1;
       function tick() {
