@@ -72,7 +72,8 @@ export default function Path() {
       line = svg.querySelector<SVGPathElement>(".beam")!,
       tip = svg.querySelector<SVGGElement>(".tip")!;
     const compact = matchMedia("(max-width:959px)");
-    let id = 0;
+    let id = 0,
+      retries = 0;
     const cues = Array.from(
       svg.closest("section")!.querySelectorAll<HTMLElement>(".spark,li"),
     ).map((el) => ({ el, at: parseFloat(el.dataset.time!) * 1000 }));
@@ -89,6 +90,10 @@ export default function Path() {
       if (!visible) return;
       const animation = line.getAnimations()[0];
       if (!animation) {
+        if (retries++ < 5) {
+          id = requestAnimationFrame(start);
+          return;
+        }
         clear();
         setEnabled(false);
         return;

@@ -100,7 +100,11 @@ if (mode === "bench") {
         if (width < 960) {
           assert.deepEqual(await style(), ["none", "1", "none"]);
           const line = p.locator(".beam").first();
-          await line.waitFor({ state: "attached" });
+          // The animation is created on intersection, not when its path mounts.
+          await p.waitForSelector(".trail.draw:not(.idle)", {
+            state: "attached",
+            timeout: 10000,
+          });
           assert.equal(
             await line.evaluate((e) => getComputedStyle(e).animationDuration),
             "12s",
