@@ -116,30 +116,30 @@ try {
   }
   await p.setViewportSize({ width: 1440, height: 900 });
   await p.waitForTimeout(1700);
-  const art = p.locator(".bloom").first();
-  const moving = () =>
-    art.evaluate((e) =>
-      e
-        .getAnimations({ subtree: true })
-        .some(
-          (a) =>
-            a.effect.getTiming().iterations === Infinity &&
-            a.playState === "running",
-        ),
-    );
-  assert.ok(await moving());
-  await p.locator("[data-leaf]").first().hover();
-  await p.waitForTimeout(450);
+  assert.equal(await p.locator(".face .eye").count(), 5);
+  assert.equal(await p.locator(".bloom").count(), 0);
+  const card = p.locator("[data-leaf]").first();
+  await card.hover();
+  await p.waitForTimeout(650);
   assert.ok(
-    await p
+    await card
       .locator(".face")
-      .first()
-      .evaluate((e) => getComputedStyle(e).transform.startsWith("matrix3d")),
+      .evaluate((e) => getComputedStyle(e).transform !== "none"),
   );
   await p.emulateMedia({ reducedMotion: "reduce" });
   await p.waitForTimeout(200);
-  assert.ok(!(await moving()));
-  console.log("Header, backgrounds, motion, tilt and accessibility OK");
+  assert.equal(
+    await p
+      .locator(".hero")
+      .evaluate(
+        (e) =>
+          e
+            .getAnimations({ subtree: true })
+            .filter((a) => a.playState === "running").length,
+      ),
+    0,
+  );
+  console.log("Header, swipe, five eye cards, hover and reduced motion OK");
 } finally {
   await b.close();
 }

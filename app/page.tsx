@@ -1,4 +1,4 @@
-import { ArrowUpRight, ArrowDown } from "lucide-react";
+import { Eye } from "lucide-react";
 import Sections from "./sections";
 import HeroMotion from "./hero-motion";
 import Header from "./header";
@@ -7,7 +7,7 @@ const leaves = [
   ["Chronic Conditions", "Explore homeopathic treatment", "topics"],
   ["The Glam Room", "Rediscover your prime", "skin"],
   ["Understanding Weakness", "Reclaim your strength", "fatigue"],
-  ["Treatment", "What the evidence says", "homeopathy"],
+  ["Treatment", "Clinic to doorstep", "homeopathy"],
 ];
 export default function Page() {
   return (
@@ -19,7 +19,12 @@ export default function Page() {
       <main id="home">
         <section className="hero">
           <h1>
-            <span>Dr. Umang</span> <span>Khanna</span>
+            <span>
+              <b>Dr. Umang</b>
+            </span>{" "}
+            <span>
+              <b>Khanna</b>
+            </span>
           </h1>
           <div className="fan" role="group" aria-label="Explore the practice">
             {leaves.map(([name, desc, target], i) => (
@@ -31,24 +36,20 @@ export default function Page() {
               >
                 <div className="float">
                   <div className="face">
-                    <span className="index">0{i + 1}</span>
-                    <ArrowUpRight aria-hidden="true" />
-                    <span
-                      className="bloom"
-                      style={{
-                        backgroundImage: `url(${process.env.NEXT_PUBLIC_BASE_PATH || ""}/bloom${i}.svg)`,
-                      }}
-                    />
+                    <span className="eye">
+                      <Eye aria-hidden="true" size={17} />
+                    </span>
                     <strong>{name}</strong>
-                    <small>{desc}</small>
+                    <small>({desc})</small>
                   </div>
                 </div>
               </a>
             ))}
           </div>
           <HeroMotion />
+          <p className="signature">Ions India Homeopathy</p>
           <a className="scroll" href="#growth">
-            <ArrowDown size={17} /> Discover us
+            See Growth
           </a>
         </section>
         <Sections />

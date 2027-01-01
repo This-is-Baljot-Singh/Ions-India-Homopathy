@@ -22,6 +22,36 @@ for (const channel of ["chrome", "msedge"]) {
       await p.setViewportSize({ width, height: width === 959 ? 375 : 844 });
       await go();
       await p.waitForTimeout(150);
+      if (width >= 960) {
+        if (width === 960) {
+          await p.waitForTimeout(1500);
+          assert.ok(
+            await p
+              .locator(".wave .arc")
+              .evaluateAll((els) =>
+                els.every(
+                  (e) => parseFloat(getComputedStyle(e).strokeDashoffset) === 0,
+                ),
+              ),
+          );
+        }
+        const wave = await p
+          .locator(".wave")
+          .evaluate((el) => [
+            getComputedStyle(el).display,
+            el.querySelectorAll(".arc").length,
+            el.querySelectorAll("circle").length,
+          ]);
+        assert.deepEqual(wave, ["block", 5, 6]);
+        assert.equal(
+          await p
+            .locator(".growth .metric")
+            .first()
+            .evaluate((e) => getComputedStyle(e).writingMode),
+          "vertical-rl",
+        );
+        continue;
+      }
       const geo = await p.evaluate(() => {
         const line = [...document.querySelectorAll(".trail path")].find(
           (e) => e.getBoundingClientRect().width,

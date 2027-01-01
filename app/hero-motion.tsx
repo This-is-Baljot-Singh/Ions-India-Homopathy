@@ -50,29 +50,19 @@ export default function HeroMotion() {
     mobile.addEventListener("change", initialize);
     fan.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
-    let frame = 0,
-      active: HTMLElement | null = null;
-    function reset() {
-      cancelAnimationFrame(frame);
-      active?.removeAttribute("style");
-      active = null;
-    }
+    const halo = hero.querySelector<HTMLElement>(".pointer")!;
+    let frame = 0;
     function track(e: PointerEvent) {
-      const card = (e.target as Element).closest<HTMLElement>("[data-leaf]");
-      if (active !== card) reset();
-      if (!card || !fine.matches || e.pointerType === "touch" || lowData)
-        return;
-      active = card;
+      if (!fine.matches || lowData || e.pointerType !== "mouse") return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const r = card.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width,
-          y = (e.clientY - r.top) / r.height;
-        card.style.setProperty("--tilt-x", `${(0.5 - y) * 8}deg`);
-        card.style.setProperty("--tilt-y", `${(x - 0.5) * 10}deg`);
-        card.style.setProperty("--gx", `${100 * x}%`);
-        card.style.setProperty("--gy", `${100 * y}%`);
+        halo.style.transform = `translate3d(${e.clientX - 16}px,${e.clientY - 16}px,0)`;
+        halo.style.opacity = "1";
       });
+    }
+    function reset() {
+      cancelAnimationFrame(frame);
+      halo.style.opacity = "0";
     }
     hero.addEventListener("pointermove", track);
     hero.addEventListener("pointerleave", reset);
@@ -89,5 +79,5 @@ export default function HeroMotion() {
       fine.removeEventListener("change", reset);
     };
   }, []);
-  return <span hidden ref={control} />;
+  return <span className="pointer" aria-hidden="true" ref={control} />;
 }

@@ -15,29 +15,18 @@ function route(svg: SVGSVGElement, compact: boolean) {
     },
   );
   if (!r.width || !nodes.length) return "";
-  if (compact) {
-    // Each half ellipse meets both horizontal segments with a horizontal tangent.
-    let y = 2,
-      d = `M${r.width} ${y}`;
-    nodes.forEach(({ x }, i) => {
-      const bottom =
-        i === nodes.length - 1
-          ? r.height - 2
-          : (nodes[i].y + nodes[i + 1].y) / 2;
-      const rx = Math.min(x - 5, r.width - x - 5, 62);
-      d += ` H${x} A${rx} ${(bottom - y) / 2} 0 0 ${i % 2} ${x} ${bottom}`;
-      y = bottom;
-    });
-    return d + ` H${r.width}`;
-  }
-  let last = { x: 0, y: r.height * 0.37 },
-    d = `M0 ${last.y}`;
-  for (const point of [...nodes, { x: r.width, y: r.height * 0.37 }]) {
-    const mid = (last.x + point.x) / 2;
-    d += ` C${mid} ${last.y} ${mid} ${point.y} ${point.x} ${point.y}`;
-    last = point;
-  }
-  return d;
+  if (!compact) return "";
+  // Each half ellipse meets both horizontal segments with a horizontal tangent.
+  let y = 2,
+    d = `M${r.width} ${y}`;
+  nodes.forEach(({ x }, i) => {
+    const bottom =
+      i === nodes.length - 1 ? r.height - 2 : (nodes[i].y + nodes[i + 1].y) / 2;
+    const rx = Math.min(x - 5, r.width - x - 5, 62);
+    d += ` H${x} A${rx} ${(bottom - y) / 2} 0 0 ${i % 2} ${x} ${bottom}`;
+    y = bottom;
+  });
+  return d + ` H${r.width}`;
 }
 export default function Path() {
   const ref = useRef<SVGSVGElement>(null);
@@ -76,7 +65,11 @@ export default function Path() {
     media.addEventListener("change", sync);
     connection?.addEventListener?.("change", change);
     let inView = !window.IntersectionObserver;
-    const visibility = () => setVisible(inView && !document.hidden);
+    const visibility = () => {
+      setVisible(inView && !document.hidden);
+      if (inView && !document.hidden)
+        list.closest("section")?.setAttribute("data-entered", "");
+    };
     const observer = window.IntersectionObserver
       ? new IntersectionObserver(([entry]) => {
           inView = entry.isIntersecting;
