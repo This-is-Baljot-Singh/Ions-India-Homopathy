@@ -7,11 +7,7 @@ body {
 body:before {
   opacity: 0.047;
 }
-header {
-  background: linear-gradient(180deg, #250404dd, #350706b3);
-  backdrop-filter: blur(18px);
-  box-shadow: 0 12px 32px #34000020;
-}
+
 .brand {
   display: flex;
   align-items: center;

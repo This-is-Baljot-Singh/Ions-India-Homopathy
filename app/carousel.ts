@@ -87,11 +87,19 @@ export function carousel(fan: HTMLElement, lowData = false) {
       return;
     }
     fan.setAttribute("data-loop", "");
+    fan.scrollLeft = 0;
     pitch = cards[0].offsetWidth - 3;
     measureDepth();
     paint();
     wake();
   }
+  fan.addEventListener(
+    "scroll",
+    () => {
+      if (mobile.matches && fan.scrollLeft) fan.scrollLeft = 0;
+    },
+    { signal, passive: true },
+  );
   function stopPress() {
     clearTimeout(timer);
     pointer = -1;
