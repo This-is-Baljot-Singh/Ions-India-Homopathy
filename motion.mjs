@@ -86,7 +86,7 @@ for (const channel of ["chrome", "msedge"]) {
     }
     const lines = p.locator(".trail .beam");
     await p.waitForSelector(".draw");
-    assert.equal(await lines.count(), 1);
+    assert.equal(await lines.count(), 2);
     const progress = () =>
       lines.first().evaluate((e) => e.getAnimations()[0].currentTime);
     const initial = await progress();
@@ -101,30 +101,35 @@ for (const channel of ["chrome", "msedge"]) {
     await go();
     await p.waitForTimeout(300);
     assert.ok((await progress()) > stopped);
-    for (const cycle of [0, 1, 2]) {
-      for (const t of [1200, 4700, 11400]) {
-        const sample = await p.locator(".growth-stage").evaluate(
-          async (el, ms) => {
-            for (const a of el.getAnimations({ subtree: true })) {
-              a.pause();
-              a.currentTime = ms;
-            }
-            await new Promise((resolve) =>
-              requestAnimationFrame(() => requestAnimationFrame(resolve)),
-            );
-            return [
-              parseFloat(
-                getComputedStyle(el.querySelector(".beam")).strokeDashoffset,
-              ),
-              [...el.querySelectorAll("li")].filter(
-                (li) => +getComputedStyle(li).opacity > 0.9,
-              ).length,
-            ];
-          },
-          (cycle + t / 13000) * 8000,
+    for (const t of [600, 2400, 5350, 6400, 9100, 11450, 12800, 18500, 24700]) {
+      const [offsets, count] = await p
+        .locator(".growth-stage")
+        .evaluate(async (el, ms) => {
+          const paths = [...el.querySelectorAll(".beam")];
+          for (const path of paths) {
+            const a = path.getAnimations()[0];
+            a.pause();
+            a.currentTime = ms;
+          }
+          await new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          );
+          return [
+            paths.map((e) => parseFloat(getComputedStyle(e).strokeDashoffset)),
+            [...el.querySelectorAll("li")].filter(
+              (e) => +getComputedStyle(e).opacity > 0.99,
+            ).length,
+          ];
+        }, t);
+      assert.equal(count, t === 600 ? 0 : t === 2400 ? 2 : 5);
+      if (t === 5350) assert.ok(Math.abs(offsets[0]) < 0.01);
+      if (t === 11450) assert.ok(Math.abs(offsets[1]) < 0.01);
+      if (t === 6400 || t === 9100) {
+        assert.ok(offsets[0] < 0 && offsets[1] > 0);
+        assert.ok(
+          Math.abs(-offsets[0] - (1 - offsets[1]) - 0.4 / 5.2) < 0.01,
+          "moving gap",
         );
-        assert.ok(Math.abs(sample[0] - Math.max(0, 1 - t / 10500)) < 0.01);
-        assert.equal(sample[1], t === 1200 ? 0 : t === 4700 ? 2 : 5);
       }
     }
     await p.emulateMedia({ reducedMotion: "reduce" });

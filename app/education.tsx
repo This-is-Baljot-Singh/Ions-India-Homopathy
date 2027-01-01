@@ -22,6 +22,7 @@ import {
   ChevronDown,
   ArrowUpRight,
   ArrowUp,
+  Plus,
 } from "lucide-react";
 const topics = [
   [
@@ -141,7 +142,13 @@ function tile([title, Icon, copy]: (typeof topics)[number]) {
             ? "skin"
             : title === "Muscular Disorders"
               ? "fatigue"
-              : undefined
+              : title === "Respiratory Disorders"
+                ? "lungs"
+                : title === "Circulatory Disorders"
+                  ? "heart"
+                  : title === "Nervous System Disorders"
+                    ? "nerves"
+                    : undefined
         }
       >
         {copy}
@@ -149,76 +156,137 @@ function tile([title, Icon, copy]: (typeof topics)[number]) {
     </details>
   );
 }
+function Mosaic() {
+  return (
+    <div className="panel mosaic" aria-hidden="true">
+      <div className="cell sun" />
+      <div className="cell">
+        <Plus strokeWidth={1.2} />
+      </div>
+      <div className="cell type">Aa</div>
+      <div className="cell">
+        <i className="ring" />
+      </div>
+      <div className="cell shade" />
+      <div className="cell">
+        <i className="swatch" />
+      </div>
+      <div className="cell">
+        <i className="triangle" />
+      </div>
+      <div className="cell amber" />
+      <div className="cell caption">
+        Ions India
+        <br />
+        Homeopathy
+      </div>
+    </div>
+  );
+}
+function Burst() {
+  return (
+    <div className="panel engraving" aria-hidden="true">
+      <svg
+        className="rays"
+        viewBox="0 0 500 500"
+        fill="none"
+        stroke="currentColor"
+      >
+        {Array.from({ length: 32 }, (_, i) => (
+          <line
+            key={i}
+            x1="250"
+            x2="250"
+            y1="164"
+            y2="32"
+            pathLength="1"
+            transform={`rotate(${i * 11.25} 250 250)`}
+          />
+        ))}
+      </svg>
+      <span>Homeopathy</span>
+    </div>
+  );
+}
+function Lungs() {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.65"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M16 3v11l-6 5m6-5 6 5M13 10C10 4 3 17 3 24q0 5 8 1 2-1 2-4Zm6 0c3-6 10 7 10 14q0 5-8 1-2-1-2-4Z" />
+    </svg>
+  );
+}
 export default function Education() {
   return (
     <>
-      <section className="chapter" id="topics">
+      <section className="chapter" id="topics" aria-labelledby="disease-title">
         <div className="copy">
           <div className="eyebrow">
             <b>01</b> Health topics
           </div>
-          <h2>Understand your disease</h2>
-          <p>
-            Choose a topic for a short guide to what you can discuss with a
-            healthcare professional.
-          </p>
-          <p className="safety">
-            For urgent symptoms such as sudden weakness or severe breathing
-            difficulty, seek emergency care immediately.
-          </p>
-        </div>
-        <div className="directory">
-          <div className="tiles">{topics.slice(0, 6).map(tile)}</div>
+          <h2 id="disease-title">Understand your disease</h2>
+          <div className="quick">
+            <a href="#lungs">
+              <Lungs />
+              Lungs
+            </a>
+            <a href="#heart">
+              <HeartPulse />
+              Heart
+            </a>
+            <a href="#nerves">
+              <Brain />
+              Nerves
+            </a>
+          </div>
           <details className="more">
             <summary>
               <span>View all 20 topics</span>
               <span>Show fewer topics</span>
-              <ChevronDown size={18} />
+              <ChevronDown size={17} />
             </summary>
-            <div className="tiles">{topics.slice(6).map(tile)}</div>
+            <div className="tiles">{topics.map(tile)}</div>
           </details>
+          <p className="safety">
+            For sudden weakness or severe breathing difficulty, seek emergency
+            care immediately.
+          </p>
         </div>
+        <Mosaic />
       </section>
-      <section className="chapter evidence" id="homeopathy">
+      <section
+        className="chapter evidence"
+        id="homeopathy"
+        aria-labelledby="intro-title"
+      >
         <div className="copy">
           <div className="eyebrow">
             <b>02</b> The practice
           </div>
-          <h2>What is homeopathy?</h2>
+          <h2 id="intro-title">What is homeopathy?</h2>
           <p>
-            Homeopathy is a complementary practice based on the idea that a
-            substance that causes symptoms in a healthy person can treat similar
-            symptoms when highly diluted.
+            Homeopathy is a complementary practice that uses highly diluted
+            preparations. There is little evidence that it effectively treats
+            any specific health condition.
           </p>
           <p>
-            There is little evidence that homeopathy effectively treats any
-            specific health condition. Do not delay medical care or stop
-            prescribed treatment to try it.
+            Do not delay medical care or stop prescribed treatment to try it.
           </p>
           <a
             className="source"
             href="https://www.nccih.nih.gov/health/homeopathy"
             rel="noreferrer"
           >
-            Read the evidence from NCCIH <ArrowUpRight size={18} />
+            Read the evidence from NCCIH <ArrowUpRight size={17} />
           </a>
         </div>
-        <div className="engraving" aria-hidden="true">
-          <svg viewBox="0 0 500 500" fill="none" stroke="currentColor">
-            <circle cx="250" cy="250" r="218" strokeDasharray="1 5" />
-            <circle cx="250" cy="250" r="207" opacity=".4" />
-            {Array.from({ length: 48 }, (_, i) => (
-              <g key={i} transform={`rotate(${i * 7.5} 250 250)`}>
-                <path
-                  d="M250 32v12 M250 58Q325 109 250 181Q175 109 250 58Z"
-                  strokeWidth=".7"
-                />
-                <path d="M250 70V150" opacity=".55" />
-              </g>
-            ))}
-          </svg>
-          <span>Homeopathy</span>
-        </div>
+        <Burst />
         <a className="toplink" href="#home">
           Back to top <ArrowUp size={16} />
         </a>

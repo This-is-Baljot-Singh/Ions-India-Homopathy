@@ -6,12 +6,13 @@ const outfit = localFont({
   preload: true,
   variable: "--outfit",
 });
-import "@fontsource-variable/playfair-display";
+
 import "./style.css";
 import "./finish.css";
 import "./hero.css";
 import "./reference.css";
 import "./portrait.css";
+import "./chapters.css";
 export const metadata = {
   title: "Dr. Umang Khanna | Ions India Homeopathy",
   description:

@@ -91,21 +91,25 @@ export default function Path() {
         setEnabled(false);
         return;
       }
-      // Run the source cues on the beam's own clock, including after tab suspension.
-      const duration =
-        Number(animation.effect!.getComputedTiming().duration) || 8000;
+      // Each 12s cycle contains two passes, staggered by six seconds.
       const length = line.getTotalLength();
-      let lastPoint = -1;
+      let lastPoint = -1,
+        revealed = false;
       function tick() {
-        const ms =
-          ((Number(animation.currentTime) % duration) * 13000) / duration;
-        for (const { el, at } of cues) {
-          const opacity = String(
-            Math.max(0, Math.min(1, (ms - at) / 280, (13000 - ms) / 350)),
-          );
-          if (el.style.opacity !== opacity) el.style.opacity = opacity;
+        const elapsed = Number(animation.currentTime) || 0;
+        const phase = elapsed % 6000;
+        // Once the five milestones are visible, never reset them on another pass.
+        const cueTime = (elapsed * 10500) / 5200;
+        if (!revealed) {
+          for (const { el, at } of cues) {
+            const opacity = String(
+              Math.max(0, Math.min(1, (cueTime - at) / 280)),
+            );
+            if (el.style.opacity !== opacity) el.style.opacity = opacity;
+          }
+          if (elapsed > 5200) revealed = true;
         }
-        const distance = Math.min(length, (ms / 10500) * length);
+        const distance = Math.min(length, (phase / 5200) * length);
         if (distance !== lastPoint) {
           const pos = line.getPointAtLength(distance);
           tip.setAttribute("transform", `translate(${pos.x} ${pos.y})`);
@@ -130,6 +134,7 @@ export default function Path() {
     >
       <svg ref={ref} viewBox="0 0 576 1024">
         <path className="beam" d={d} pathLength="1" />
+        <path className="beam next" d={d} pathLength="1" />
         <g className="tip">
           <path d={spark} />
         </g>

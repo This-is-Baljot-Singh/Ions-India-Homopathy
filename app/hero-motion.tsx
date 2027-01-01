@@ -6,6 +6,28 @@ export default function HeroMotion() {
   const control = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
+    // Observe the artwork rather than the growing topic directory.
+    const chapters =
+      typeof IntersectionObserver === "function"
+        ? new IntersectionObserver(
+            (entries) => {
+              for (const e of entries) {
+                const parent = e.target.closest("section");
+                (e.target as HTMLElement).dataset.shown = String(
+                  e.isIntersecting,
+                );
+                if (parent)
+                  parent.dataset.active = String(
+                    !!parent.querySelector("[data-shown=true]"),
+                  );
+              }
+            },
+            { rootMargin: "0px 0px -6% 0px" },
+          )
+        : null;
+    document
+      .querySelectorAll(".chapter .copy, .chapter .panel")
+      .forEach((el) => chapters?.observe(el));
     const hero = control.current!.closest("section")!;
     const fine = matchMedia(
       "(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)",
@@ -49,7 +71,9 @@ export default function HeroMotion() {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         halo.style.transform = `translate3d(${e.clientX - 16}px,${e.clientY - 16}px,0)`;
-        halo.style.opacity = hero.contains(e.target as Node) ? "1" : "0";
+        halo.style.opacity = (e.target as Element)?.closest?.(".hero,.panel")
+          ? "1"
+          : "0";
         light.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0) translate(-50%,-50%)`;
         light.style.opacity = "1";
       });
@@ -63,6 +87,7 @@ export default function HeroMotion() {
     document.documentElement.addEventListener("pointerleave", reset);
     fine.addEventListener("change", reset);
     return () => {
+      chapters?.disconnect();
       dispose();
       reset();
       cancelAnimationFrame(scrollFrame);

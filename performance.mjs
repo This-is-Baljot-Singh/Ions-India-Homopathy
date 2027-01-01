@@ -99,11 +99,11 @@ if (mode === "bench") {
         await p.waitForTimeout(350);
         if (width < 960) {
           assert.deepEqual(await style(), ["none", "1", "none"]);
-          const line = p.locator(".beam");
+          const line = p.locator(".beam").first();
           await line.waitFor({ state: "attached" });
           assert.equal(
             await line.evaluate((e) => getComputedStyle(e).animationDuration),
-            "8s",
+            "12s",
           );
           if (width === 390) {
             const stats = () =>

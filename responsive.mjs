@@ -8,6 +8,7 @@ try {
     if (r.status() >= 400) failures.push(r.url());
   });
   await p.goto(process.argv[2] || "http://127.0.0.1:3177");
+  await p.waitForSelector(".chapter[data-active]", {state:"attached"});
   assert.equal(await p.locator("main section").count(), 4);
   assert.ok(
     await p.evaluate(
