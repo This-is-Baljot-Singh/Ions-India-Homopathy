@@ -9,6 +9,7 @@ export default function Path() {
   const ref = useRef<SVGSVGElement>(null);
 
   const [enabled, setEnabled] = useState(false);
+  const [started, setStarted] = useState(false);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     const svg = ref.current!,
@@ -43,6 +44,7 @@ export default function Path() {
     connection?.addEventListener?.("change", change);
     let inView = !window.IntersectionObserver;
     const visibility = () => {
+      if (inView && !document.hidden) setStarted(true);
       setVisible(inView && !document.hidden);
       section.toggleAttribute("data-entered", inView && !document.hidden);
     };
@@ -130,7 +132,7 @@ export default function Path() {
   return (
     <div
       aria-hidden="true"
-      className={`trail ${enabled ? "draw" : ""} ${visible ? "" : "idle"}`}
+      className={`trail ${enabled ? (started ? "draw" : "pending") : ""} ${visible ? "" : "idle"}`}
     >
       <svg ref={ref} viewBox="0 0 576 1024">
         <path className="beam" d={d} pathLength="1" />

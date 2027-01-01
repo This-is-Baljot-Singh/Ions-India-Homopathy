@@ -195,6 +195,7 @@ function Burst() {
         {Array.from({ length: 32 }, (_, i) => (
           <line
             key={i}
+            style={{ animationDelay: `${(i % 8) * 36}ms` }}
             x1="250"
             x2="250"
             y1="164"
@@ -228,7 +229,10 @@ export default function Education() {
       <section className="chapter" id="topics" aria-labelledby="disease-title">
         <div className="copy">
           <div className="eyebrow">
-            <b>01</b> Health topics
+            <b data-value="01" aria-hidden="true">
+              01
+            </b>
+            <span>Health topics</span>
           </div>
           <h2 id="disease-title">Understand your disease</h2>
           <div className="quick">
@@ -267,7 +271,10 @@ export default function Education() {
       >
         <div className="copy">
           <div className="eyebrow">
-            <b>02</b> The practice
+            <b data-value="02" aria-hidden="true">
+              02
+            </b>
+            <span>The practice</span>
           </div>
           <h2 id="intro-title">What is homeopathy?</h2>
           <p>

@@ -1,4 +1,5 @@
 "use client";
+import { watchEntrances } from "./entrances";
 import { carousel } from "./carousel";
 import { useRef, useEffect } from "react";
 
@@ -6,28 +7,7 @@ export default function HeroMotion() {
   const control = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    // Observe the artwork rather than the growing topic directory.
-    const chapters =
-      typeof IntersectionObserver === "function"
-        ? new IntersectionObserver(
-            (entries) => {
-              for (const e of entries) {
-                const parent = e.target.closest("section");
-                (e.target as HTMLElement).dataset.shown = String(
-                  e.isIntersecting,
-                );
-                if (parent)
-                  parent.dataset.active = String(
-                    !!parent.querySelector("[data-shown=true]"),
-                  );
-              }
-            },
-            { rootMargin: "0px 0px -6% 0px" },
-          )
-        : null;
-    document
-      .querySelectorAll(".chapter .copy, .chapter .panel")
-      .forEach((el) => chapters?.observe(el));
+    const cleanupEntrances = watchEntrances();
     const hero = control.current!.closest("section")!;
     const fine = matchMedia(
       "(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)",
@@ -87,7 +67,7 @@ export default function HeroMotion() {
     document.documentElement.addEventListener("pointerleave", reset);
     fine.addEventListener("change", reset);
     return () => {
-      chapters?.disconnect();
+      cleanupEntrances();
       dispose();
       reset();
       cancelAnimationFrame(scrollFrame);

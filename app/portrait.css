@@ -173,6 +173,8 @@
     stroke-dasharray: 1 1;
     animation: follow 12s linear infinite both;
   }
+  .growth-stage:has(.pending) li,
+  .pending svg,
   .growth-stage:has(.draw) li,
   .draw .spark {
     opacity: 0;

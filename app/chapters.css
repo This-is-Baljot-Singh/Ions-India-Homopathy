@@ -320,24 +320,79 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .copy[data-shown="true"] > *:not(.more) {
-    animation: chapterRise 0.68s var(--settle) backwards;
+  .chapter [data-wait]:not(:focus-within) {
+    opacity: 0;
   }
-  .copy[data-shown="true"] h2 {
-    animation-delay: 85ms;
+  .chapter [data-seen]:not(.panel):not(.eyebrow):not(.quick) {
+    animation: chapterRise 0.56s var(--settle) var(--lag, 0ms) backwards;
   }
-  .copy[data-shown="true"] :is(.quick, p) {
-    animation-delay: 155ms;
+  .chapter [data-seen]:is(h2) {
+    --lag: 110ms;
   }
-  .copy[data-shown="true"] .source {
-    animation-delay: 215ms;
+  .chapter [data-seen]:is(p) {
+    --lag: 165ms;
   }
-  .panel[data-shown="true"] {
+  .chapter [data-seen]:is(.source, summary) {
+    --lag: 210ms;
+  }
+  .chapter .eyebrow[data-seen] span {
+    animation: chapterRise 0.52s var(--settle) 0.08s backwards;
+  }
+  .eyebrow b.rolling {
+    animation: roll 0.24s var(--settle) both;
+  }
+  .eyebrow b {
+    font-variant-numeric: tabular-nums;
+  }
+  .quick[data-seen] a {
+    animation: chapterRise 0.52s var(--settle) 0.14s backwards;
+  }
+  .quick[data-seen] a:nth-child(2) {
+    animation-delay: 0.22s;
+  }
+  .quick[data-seen] a:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  .tiles [data-seen]:nth-child(even) {
+    --lag: 55ms;
+  }
+  .panel[data-seen] {
     animation: chapterRise 0.65s var(--settle) backwards;
   }
-  .mosaic[data-shown="true"] .cell {
+  .mosaic[data-seen] .cell {
     animation: assemble 0.65s var(--settle) backwards;
     animation-delay: calc(var(--step) * 55ms);
+  }
+  .mosaic[data-seen] .cell > :is(i, svg) {
+    animation: form 0.55s var(--settle) calc(var(--step) * 55ms + 165ms)
+      backwards;
+  }
+  .source svg,
+  .toplink svg {
+    transition: transform 0.24s ease-out;
+  }
+  .source:is(:hover, :focus-visible) svg {
+    transform: translate(3px, -3px);
+  }
+  .toplink:is(:hover, :focus-visible) svg {
+    transform: translateY(-4px);
+  }
+  @keyframes roll {
+    from {
+      transform: translateY(0.26em);
+      opacity: 0.15;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+  @keyframes form {
+    from {
+      opacity: 0;
+      scale: 0.45;
+      rotate: -24deg;
+    }
   }
   .cell:nth-child(1) {
     --step: 0;
@@ -379,17 +434,17 @@
     transform: translateY(-4px);
     border-color: var(--gold);
   }
-  .engraving[data-shown="true"] .rays line {
+  .engraving[data-seen] .rays line {
     stroke-dasharray: 1;
     animation: radiate 0.85s var(--settle) backwards;
   }
   .engraving[data-shown="true"] .rays {
     animation: breathe 4s ease-in-out infinite alternate;
   }
-  .engraving[data-shown="true"] span {
+  .engraving[data-seen] span {
     animation: illuminate 0.65s var(--settle) 0.12s backwards;
   }
-  .tiles details[open] p {
+  .tiles details[data-seen][open] p {
     animation: chapterRise 0.28s var(--settle);
   }
   @keyframes chapterRise {

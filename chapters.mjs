@@ -5,6 +5,7 @@ try {
   for (const width of [1440, 390, 320]) {
     const p = await b.newPage({ viewport: { width, height: 844 } });
     await p.goto(process.argv[2]);
+    await p.waitForSelector(".chapter[data-active]", { state: "attached" });
     assert.equal(await p.locator(".mosaic .cell").count(), 9);
     assert.equal(await p.locator(".rays line").count(), 32);
     for (const key of ["topics", "homeopathy"]) {

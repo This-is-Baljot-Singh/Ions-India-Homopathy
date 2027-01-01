@@ -99,8 +99,7 @@ h1 span {
   .brand img,
   header nav :is(a, span),
   header .pill,
-  header summary,
-  .scroll {
+  header summary {
     animation: ascend 0.68s cubic-bezier(0.21, 0.78, 0.21, 1) var(--at, 0s)
       backwards;
   }

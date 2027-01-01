@@ -389,13 +389,13 @@ header nav {
       smoke 15s ease-in-out 1.48s infinite alternate;
   }
 
-  .hero h1 b {
+  .hero[data-arrived] h1 b {
     animation: unmask 0.46s var(--ease) backwards;
   }
-  .hero h1 span + span b {
+  .hero[data-arrived] h1 span + span b {
     animation-delay: 0.16s;
   }
-  .fan .face {
+  .hero[data-arrived] .fan .face {
     animation: deal 0.82s var(--ease) calc(0.46s + var(--n) * 0.105s) backwards;
   }
   .fan a {
@@ -413,11 +413,11 @@ header nav {
   .fan a:nth-child(5) {
     --n: 4;
   }
-  .eye svg {
+  .hero[data-arrived] .eye svg {
     animation: openEye 0.4s ease-out calc(0.98s + var(--n) * 0.11s) backwards;
   }
-  .signature,
-  .hero .scroll {
+  .hero[data-arrived] .signature,
+  .hero[data-arrived] .scroll {
     animation: ascend 0.5s ease-out 1.38s backwards;
   }
 }
