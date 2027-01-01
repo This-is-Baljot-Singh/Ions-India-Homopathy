@@ -22,15 +22,17 @@ try {
     const before = await state();
     await move(355);
     const mid = await state();
-    assert.ok(
-      mid[0][0] < before[0][0] - 20 && mid[4][0] > before[4][0] + 20,
-      "cards diverge",
-    );
+    if (width >= 768)
+      assert.ok(
+        mid[0][0] < before[0][0] - 20 && mid[4][0] > before[4][0] + 20,
+        "cards diverge",
+      );
     await move(735);
-    assert.ok(
-      (await state()).every(([, o]) => o < 0.05),
-      "all fade",
-    );
+    if (width >= 768)
+      assert.ok(
+        (await state()).every(([, o]) => o < 0.05),
+        "all fade",
+      );
     await move(0);
     assert.ok((await state()).every(([, o]) => o === 1));
     await p.mouse.move(124, 315);

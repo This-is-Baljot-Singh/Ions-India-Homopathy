@@ -1,50 +1,19 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-// Coordinates are measured in CSS pixels. No stretched viewBox or scaled stroke.
-function route(svg: SVGSVGElement, compact: boolean) {
-  const r = svg.getBoundingClientRect();
-  const nodes = Array.from(
-    svg.closest("section")!.querySelectorAll(".medal"),
-    (icon) => {
-      const box = icon.getBoundingClientRect();
-      return {
-        x: box.left - r.left + box.width / 2,
-        y: box.top - r.top + box.height / 2,
-      };
-    },
-  );
-  if (!r.width || !nodes.length) return "";
-  if (!compact) return "";
-  // Each half ellipse meets both horizontal segments with a horizontal tangent.
-  let y = 2,
-    d = `M${r.width} ${y}`;
-  nodes.forEach(({ x }, i) => {
-    const bottom =
-      i === nodes.length - 1 ? r.height - 2 : (nodes[i].y + nodes[i + 1].y) / 2;
-    const rx = Math.min(x - 5, r.width - x - 5, 62);
-    d += ` H${x} A${rx} ${(bottom - y) / 2} 0 0 ${i % 2} ${x} ${bottom}`;
-    y = bottom;
-  });
-  return d + ` H${r.width}`;
-}
+// The portrait track shares the reference clip's 576 x 1024 coordinate space.
+const d =
+  "M251 137 C402 47 547 103 560 184 C577 332 296 173 126 244 A54 54 0 0 0 126 352 C211 392 349 340 450 389 A54 54 0 0 1 450 497 C378 538 230 483 126 535 A54 54 0 0 0 126 643 C208 681 367 636 450 681 A54 54 0 0 1 450 789 C355 830 234 775 126 827 A54 54 0 0 0 126 935 C222 978 343 903 472 970 Q534 1009 576 1006";
+const spark = "M0 -22 Q1 -2 20 0 Q1 2 0 22 Q-1 2 -20 0 Q-1 -2 0 -22";
 export default function Path() {
   const ref = useRef<SVGSVGElement>(null);
-  const [d, setD] = useState("");
+
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     const svg = ref.current!,
       list = svg.closest("section")!.querySelector("ol")!;
-    const compact = matchMedia("(max-width:959px)");
-    const measure = () => setD(route(svg, compact.matches));
-    const resize =
-      typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
-    resize?.observe(list);
-    resize?.observe(svg);
-    window.addEventListener("resize", measure);
-    compact.addEventListener("change", measure);
-    measure();
+
     const media = matchMedia(
       "(prefers-reduced-motion: reduce), (prefers-reduced-data: reduce)",
     );
@@ -87,28 +56,109 @@ export default function Path() {
     document.addEventListener("visibilitychange", visibility);
     visibility();
     return () => {
-      resize?.disconnect();
-      window.removeEventListener("resize", measure);
-      compact.removeEventListener("change", measure);
       observer?.disconnect();
       document.removeEventListener("visibilitychange", visibility);
       media.removeEventListener("change", sync);
       connection?.removeEventListener?.("change", change);
     };
   }, []);
+  useEffect(() => {
+    const svg = ref.current!,
+      line = svg.querySelector<SVGPathElement>(".beam")!,
+      tip = svg.querySelector<SVGGElement>(".tip")!;
+    const compact = matchMedia("(max-width:959px)");
+    let id = 0;
+    const cues = Array.from(
+      svg.closest("section")!.querySelectorAll<HTMLElement>(".spark,li"),
+    ).map((el) => ({ el, at: parseFloat(el.dataset.time!) * 1000 }));
+    function clear() {
+      for (const { el } of cues) el.style.removeProperty("opacity");
+      tip.style.opacity = "0";
+    }
+    function start() {
+      cancelAnimationFrame(id);
+      if (!enabled || !compact.matches) {
+        clear();
+        return;
+      }
+      if (!visible) return;
+      const length = line.getTotalLength();
+      function tick() {
+        const anim = line.getAnimations()[0];
+        if (anim) {
+          const ms = Number(anim.currentTime) % 13000;
+          for (const { el, at } of cues) {
+            const opacity = String(
+              Math.max(0, Math.min(1, (ms - at) / 280, (13000 - ms) / 350)),
+            );
+            if (el.style.opacity !== opacity) el.style.opacity = opacity;
+          }
+          const progress = Math.min(
+            1,
+            (Number(anim.currentTime) % 13000) / 10500,
+          );
+          const pos = line.getPointAtLength(length * progress);
+          tip.setAttribute("transform", `translate(${pos.x} ${pos.y})`);
+          tip.style.opacity = progress >= 1 ? "0" : "1";
+        }
+        id = requestAnimationFrame(tick);
+      }
+      id = requestAnimationFrame(tick);
+    }
+    start();
+    compact.addEventListener("change", start);
+    return () => {
+      cancelAnimationFrame(id);
+      compact.removeEventListener("change", start);
+    };
+  }, [enabled, visible]);
   return (
-    <>
-      <div
-        aria-hidden="true"
-        className={`trail ${enabled && d ? "draw" : ""} ${visible ? "" : "idle"}`}
-      >
-        <svg ref={ref}>
-          <path className="rail" d={d} />
-          {[0, 1].map((n) => (
-            <path className="beam" key={n} d={d} pathLength="1" />
-          ))}
-        </svg>
-      </div>
-    </>
+    <div
+      aria-hidden="true"
+      className={`trail ${enabled ? "draw" : ""} ${visible ? "" : "idle"}`}
+    >
+      <svg ref={ref} viewBox="0 0 576 1024">
+        <defs>
+          <linearGradient id="ribbon">
+            <stop stopColor="#ff8922" stopOpacity=".12" />
+            <stop offset="1" stopColor="#ff690e" stopOpacity=".46" />
+          </linearGradient>
+        </defs>
+        <path
+          fill="url(#ribbon)"
+          stroke="none"
+          d="M0 967 C200 1047 300 856 576 995 V1024 Q340 977 0 1024Z"
+        />
+        <path className="beam" d={d} pathLength="1" />
+        <g className="tip">
+          <path d={spark} />
+        </g>
+        {[
+          [373, 94],
+          [126, 244],
+          [126, 352],
+          [450, 389],
+          [450, 497],
+          [126, 535],
+          [126, 643],
+          [450, 681],
+          [450, 789],
+          [126, 827],
+          [126, 935],
+        ].map(([x, y], i) => (
+          <path
+            className="spark"
+            key={y}
+            transform={`translate(${x} ${y}) scale(${i ? 0.84 : 1.3})`}
+            d={spark}
+            data-time={
+              [0.39, 2.08, 2.62, 3.66, 4.2, 5.23, 5.76, 6.78, 7.32, 8.36, 8.89][
+                i
+              ]
+            }
+          />
+        ))}
+      </svg>
+    </div>
   );
 }

@@ -1,0 +1,227 @@
+@media (min-width: 960px) {
+  .growth-stage {
+    display: contents;
+  }
+}
+@media (max-width: 959px) {
+  .growth {
+    padding: 0;
+    display: grid;
+    place-items: center;
+    min-height: calc(100svh - 70px);
+    scroll-margin-top: -12px;
+  }
+  .growth-stage {
+    position: relative;
+    width: min(100vw, max(340px, calc((100svh - 68px) * 0.5625)), 560px);
+    max-width: 100%;
+    aspect-ratio: 9/16;
+    container-type: inline-size;
+    isolation: isolate;
+  }
+  .growth-stage:before {
+    mask-image: radial-gradient(ellipse, black 38%, transparent 73%);
+    content: "";
+    position: absolute;
+    inset: -15%;
+    z-index: -1;
+    background:
+      radial-gradient(ellipse 54% 36% at 45% 25%, #cb3109aa, transparent),
+      radial-gradient(ellipse at 52% 62%, #45000bba 12%, transparent 66%);
+  }
+  .growth .growth-stage h2 {
+    position: absolute;
+    z-index: 1;
+    top: 5.3%;
+    width: 100%;
+    line-height: 1.1;
+    font:
+      600 23.6cqw/1.1 "Playfair Display Variable",
+      Georgia,
+      serif;
+    color: transparent;
+    letter-spacing: -0.045em;
+    background: linear-gradient(#fff7ac 15%, #ffcb50 50%, #ff7b19 95%);
+    background-clip: text;
+    text-shadow: none;
+    filter: drop-shadow(0 3px 4px #400000d9);
+  }
+  .growth-stage .trail,
+  .growth-stage ol {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .trail svg {
+    display: block;
+    overflow: visible;
+    filter: none;
+  }
+  .trail .beam {
+    stroke: #fff9a6;
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 2px #ffdc40) drop-shadow(0 0 5px #ff8100)
+      drop-shadow(0 0 9px #ff6412);
+  }
+  .spark,
+  .tip {
+    fill: #ffffbf;
+    stroke: none;
+    filter: drop-shadow(0 0 4px #ffdb11) drop-shadow(0 0 10px #ff6900);
+  }
+  .tip {
+    opacity: 0;
+  }
+  .trail:not(.draw) .tip {
+    display: none;
+  }
+  .growth-stage ol li:nth-child(n) {
+    position: absolute;
+    display: block;
+    padding: 0;
+    transform: none;
+    top: var(--row);
+    left: 0;
+    width: 100%;
+    height: 0;
+    z-index: 2;
+  }
+  .growth li:nth-child(1) {
+    --row: 29.1%;
+  }
+  .growth li:nth-child(2) {
+    --row: 43.26%;
+  }
+  .growth li:nth-child(3) {
+    --row: 57.52%;
+  }
+  .growth li:nth-child(4) {
+    --row: 71.78%;
+  }
+  .growth li:nth-child(5) {
+    --row: 86.04%;
+  }
+  .growth-stage li .medal {
+    position: absolute;
+    left: 21.875%;
+    top: 0;
+    translate: -50% -50%;
+    width: 18.75%;
+    height: auto;
+    aspect-ratio: 1;
+    background: radial-gradient(#a8301044, #fa732510);
+    color: #ffefb0;
+    border: 1.4px solid #ffe080;
+    box-shadow:
+      0 0 5px #ffa52e,
+      inset 0 0 12px #ff8e0029;
+  }
+  .growth-stage li:nth-child(even) .medal {
+    left: 78.125%;
+  }
+  .medal svg {
+    width: 57%;
+    height: 57%;
+    filter: drop-shadow(0 0 3px #ff7900);
+  }
+  .growth-stage li div {
+    position: absolute;
+    top: 0;
+    left: 53.5%;
+    translate: -50% -50%;
+    height: auto;
+    width: 32%;
+    font:
+      400 5.3cqw/1.12 Georgia,
+      "Times New Roman",
+      serif;
+    color: #fff6d7;
+    text-shadow: 0 2px 3px #2d0000;
+  }
+  .growth-stage li:nth-child(even) div {
+    left: 46.5%;
+  }
+  .growth-stage li:last-child div {
+    width: 43%;
+    left: 56%;
+  }
+  .growth-stage li .metric {
+    position: relative;
+    color: inherit;
+    white-space: nowrap;
+    font:
+      400 9.9cqw/1 Georgia,
+      "Times New Roman",
+      serif;
+    letter-spacing: -0.035em;
+    border-bottom: 1px solid #ffc178;
+    padding-bottom: 0.42cqw;
+    margin-bottom: 0.45cqw;
+  }
+  .growth-stage .metric span {
+    font-size: inherit;
+    color: inherit;
+  }
+  .growth-stage .metric:after {
+    content: "✦";
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    translate: 50% 50%;
+    font-size: 2.8cqw;
+    text-shadow:
+      0 0 4px #ff9000,
+      0 0 10px #ff3c00;
+  }
+  .growth-stage li:nth-child(even) .metric:after {
+    right: 100%;
+  }
+  .draw .beam {
+    stroke-dasharray: 1 1;
+    animation: follow 13s linear infinite both;
+  }
+  .growth-stage:has(.draw) li,
+  .draw .spark {
+    opacity: 0;
+  }
+  .growth-stage:has(.draw) h2 {
+    animation: gold 13s ease-out infinite both;
+  }
+  .growth-stage:has(.idle) :is(.beam, .spark, li, h2) {
+    animation-play-state: paused;
+  }
+  @keyframes follow {
+    0% {
+      stroke-dashoffset: 1;
+    }
+    80.77%,
+    97% {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+    100% {
+      stroke-dashoffset: 0;
+      opacity: 0;
+    }
+  }
+  @keyframes gold {
+    0% {
+      opacity: 0.2;
+      filter: blur(4px);
+    }
+    6%,
+    98% {
+      opacity: 1;
+      filter: drop-shadow(0 3px 4px #400000d9);
+    }
+    100% {
+      opacity: 0.2;
+    }
+  }
+}

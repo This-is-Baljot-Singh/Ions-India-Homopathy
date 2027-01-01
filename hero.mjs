@@ -90,33 +90,17 @@ try {
   ]) {
     await p.setViewportSize({ width, height });
     await p.waitForTimeout(100);
-    const boxes = await p.locator(".fan a").evaluateAll((links) =>
-      links.map((a) => {
-        const b = a.getBoundingClientRect(),
-          t = a.querySelector("small").getBoundingClientRect(),
-          icon = a.querySelector(".eye").getBoundingClientRect(),
-          title = a.querySelector("strong").getBoundingClientRect();
-        return {
-          x: b.left + b.width / 2,
-          y: b.top,
-          bottom: b.bottom,
-          inside:
-            b.left >= 0 &&
-            b.right <= innerWidth + 1 &&
-            t.bottom <= b.bottom + 1 &&
-            title.top >= icon.bottom - 1,
-        };
-      }),
-    );
     assert.ok(
-      boxes.every((b) => b.inside),
-      JSON.stringify({ width, boxes }),
+      await p.locator(".fan").evaluate(
+        (f) =>
+          f.hasAttribute("data-loop") &&
+          f.children.length === 5 &&
+          [...f.children].filter((el) => {
+            const r = el.getBoundingClientRect();
+            return r.right > 0 && r.left < innerWidth;
+          }).length >= 2,
+      ),
     );
-    assert.equal(boxes[0].y, boxes[2].y);
-    assert.equal(boxes[3].y, boxes[4].y);
-    assert.ok(boxes[3].y > boxes[0].bottom);
-    assert.ok(Math.abs(boxes[3].x + boxes[4].x - width) < 2);
-    assert.ok(Math.abs(boxes[1].x - width / 2) < 2);
   }
   await p.setViewportSize({ width: 1440, height: 900 });
   await p.waitForTimeout(1700);
@@ -144,7 +128,7 @@ try {
     0,
   );
   console.log(
-    "Header, 3+2 mobile grid, five eye cards, hover and reduced motion OK",
+    "Header, infinite mobile cards, five eye cards, hover and reduced motion OK",
   );
 } finally {
   await b.close();

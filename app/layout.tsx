@@ -4,6 +4,7 @@ import "./style.css";
 import "./finish.css";
 import "./hero.css";
 import "./reference.css";
+import "./portrait.css";
 export const metadata = {
   title: "Dr. Umang Khanna | Ions India Homeopathy",
   description:

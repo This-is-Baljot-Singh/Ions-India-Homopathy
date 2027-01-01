@@ -1,4 +1,5 @@
 "use client";
+import { carousel } from "./carousel";
 import { useRef, useEffect } from "react";
 
 export default function HeroMotion() {
@@ -12,6 +13,7 @@ export default function HeroMotion() {
     const lowData = (
       navigator as Navigator & { connection?: { saveData?: boolean } }
     ).connection?.saveData;
+    const dispose = carousel(hero.querySelector<HTMLElement>(".fan")!, lowData);
     const sky = document.querySelector<HTMLElement>(".atmosphere")!;
     const light = sky.querySelector<HTMLElement>(".light")!;
     sky.toggleAttribute("data-lite", !!lowData);
@@ -61,6 +63,7 @@ export default function HeroMotion() {
     document.documentElement.addEventListener("pointerleave", reset);
     fine.addEventListener("change", reset);
     return () => {
+      dispose();
       reset();
       cancelAnimationFrame(scrollFrame);
       window.removeEventListener("scroll", onPageScroll);

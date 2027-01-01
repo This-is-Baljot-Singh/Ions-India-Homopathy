@@ -98,7 +98,7 @@ header nav {
   overflow: clip;
   line-height: 1.14;
   padding-bottom: 0.09em;
-  margin-bottom: -0.22em;
+  margin-bottom: -0.32em;
 }
 .hero h1 b {
   display: block;
@@ -309,80 +309,60 @@ header nav {
     margin-bottom: clamp(28px, 5svh, 52px);
   }
   .hero .fan {
-    display: grid;
-    width: min(95%, 620px);
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: clamp(10px, 2.8vw, 20px) clamp(6px, 1.9vw, 14px);
-    grid-auto-rows: 1fr;
+    width: 100%;
+    display: flex;
+    overflow-x: auto;
+    gap: 10px;
+    padding: 16px;
+    --width: clamp(199px, 59vw, 290px);
+    --height: clamp(255px, min(76vw, 39svh), 350px);
   }
   .hero .fan a {
-    grid-column: span 2;
-    border-radius: 14px;
-    --side: 0;
-    rotate: calc(var(--side) * var(--spread, 0) * 18deg);
-    translate: calc(var(--side) * var(--spread, 0) * 44vw)
-      calc(var(--spread, 0) * 13svh);
+    flex: 0 0 var(--width);
+    height: var(--height);
+    translate: none;
+    rotate: none;
+    opacity: 1;
+    touch-action: pan-y pinch-zoom;
     -webkit-tap-highlight-color: transparent;
   }
-  .hero .fan a:nth-child(1) {
-    --side: -1;
+  .hero .fan[data-loop] {
+    display: block;
+    position: relative;
+    overflow: clip;
+    height: calc(var(--height) + 90px);
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
-  .hero .fan a:nth-child(3) {
-    --side: 1;
-  }
-  .hero .fan a:nth-child(4) {
-    grid-column: 2 / span 2;
-    --side: -0.72;
-  }
-  .hero .fan a:nth-child(5) {
-    --side: 0.72;
+  .hero .fan[data-loop] a {
+    position: absolute;
+    top: 43px;
+    left: calc((100% - var(--width)) / 2);
+    width: var(--width);
+    will-change: transform;
   }
   .hero .fan .face {
-    min-height: clamp(148px, 43vw, 235px);
-    padding: clamp(40px, 11vw, 56px) clamp(7px, 2.15vw, 15px)
-      clamp(11px, 3.3vw, 19px);
-    gap: 6px;
-    border-radius: clamp(12px, 3.5vw, 20px);
+    padding: 20px;
+    border-radius: 18px;
+    background: linear-gradient(155deg, #4e0d09cd, #240303ed);
     box-shadow:
       inset 0 1px #fff2,
-      0 8px 18px #2802004d;
-    transition:
-      transform 0.24s var(--ease),
-      border-color 0.24s,
-      box-shadow 0.24s;
+      0 12px 24px #26000155;
   }
-  .fan .eye {
-    width: clamp(23px, 6.5vw, 31px);
-    top: 6%;
-    left: 8%;
-  }
-  .eye svg {
-    width: 65%;
+  .hero .fan[data-paused] .eye {
+    border-color: var(--gold);
   }
   .hero .face strong {
-    font-size: clamp(0.86rem, 3.84vw, 1.27rem);
-    letter-spacing: -0.045em;
-    line-height: 1.1;
+    font-size: clamp(1.25rem, 5.4vw, 1.6rem);
   }
   .hero .face small {
-    font-size: clamp(0.74rem, 3.12vw, 0.94rem);
-    overflow-wrap: anywhere;
-    line-height: 1.22;
+    font-size: 0.94rem;
   }
-  .hero .fan a:is(:active, :focus-visible) .face {
-    border-color: #ffd4b2cc;
-    box-shadow:
-      inset 0 1px #ffdfb388,
-      0 10px 24px #3003017d;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .hero .fan a:active .face {
-      transform: translateY(-4px) scale(0.98);
-      transition-duration: 0.1s;
-    }
-    .hero .fan a:active .eye {
-      background: #ffc88a44;
-    }
+  .hero .fan a:active .face {
+    border-color: #ffdc90;
+    box-shadow: 0 8px 24px #22000066;
   }
   .scroll,
   .signature {
@@ -593,7 +573,7 @@ header nav {
   }
   .growth li .metric {
     top: 55%;
-    writing-mode: vertical-rl;
+    writing-mode: horizontal-tb;
     font:
       680 clamp(1.45rem, 2.55vw, 3.8rem)/1 "Outfit Variable",
       Arial,
@@ -609,7 +589,7 @@ header nav {
   }
   .growth .unit {
     top: 70%;
-    font-size: clamp(0.88rem, 1.2vw, 1.55rem);
+    font-size: clamp(1.08rem, 1.58vw, 1.94rem);
     font-weight: 500;
   }
   .growth li:nth-child(even) .unit {
@@ -755,29 +735,5 @@ header nav {
 
   .growth .metric {
     white-space: nowrap;
-  }
-}
-@media (max-width: 359px) {
-  .hero .fan a:nth-child(4) {
-    width: calc(100% + 12px);
-    justify-self: end;
-  }
-  .hero .fan a:nth-child(5) {
-    width: calc(100% + 12px);
-  }
-}
-@media (max-width: 767px) and (max-height: 630px) {
-  .hero {
-    padding-block: 76px 64px;
-  }
-  .hero h1 {
-    margin-bottom: 20px;
-  }
-  .hero .fan .face {
-    min-height: 138px;
-  }
-  .hero .scroll,
-  .hero .signature {
-    bottom: 10px;
   }
 }

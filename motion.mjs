@@ -8,7 +8,7 @@ for (const channel of ["chrome", "msedge"]) {
     const errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
     await p.goto(url);
-    await p.waitForSelector(".trail .rail:visible");
+    await p.waitForSelector(".trail .beam:visible");
     const go = () =>
       p
         .locator(".growth ol")
@@ -48,14 +48,12 @@ for (const channel of ["chrome", "msedge"]) {
             .locator(".growth .metric")
             .first()
             .evaluate((e) => getComputedStyle(e).writingMode),
-          "vertical-rl",
+          "horizontal-tb",
         );
         continue;
       }
       const geo = await p.evaluate(() => {
-        const line = [...document.querySelectorAll(".trail path")].find(
-          (e) => e.getBoundingClientRect().width,
-        );
+        const line = document.querySelector(".trail .beam");
         const r = line.ownerSVGElement.getBoundingClientRect();
         const points = Array.from({ length: 1001 }, (_, i) =>
           line
@@ -63,6 +61,7 @@ for (const channel of ["chrome", "msedge"]) {
             .matrixTransform(line.getScreenCTM()),
         );
         return {
+          radius: (r.width * 54) / 576,
           gap: r.right - points.at(-1).x,
           dist: [...document.querySelectorAll(".medal")].map((m) => {
             const a = m.getBoundingClientRect();
@@ -79,13 +78,15 @@ for (const channel of ["chrome", "msedge"]) {
       });
       assert.ok(Math.abs(geo.gap) < 1, JSON.stringify({ width, geo }));
       assert.ok(
-        geo.dist.every((d) => (width < 960 ? d > 42 && d < 75 : d < 3)),
+        geo.dist.every((d) =>
+          width < 960 ? Math.abs(d - geo.radius) < 2 : d < 3,
+        ),
         JSON.stringify({ width, geo }),
       );
     }
     const lines = p.locator(".trail .beam");
     await p.waitForSelector(".draw");
-    assert.equal(await lines.count(), 2);
+    assert.equal(await lines.count(), 1);
     const progress = () =>
       lines.first().evaluate((e) => e.getAnimations()[0].currentTime);
     const initial = await progress();
@@ -100,22 +101,32 @@ for (const channel of ["chrome", "msedge"]) {
     await go();
     await p.waitForTimeout(300);
     assert.ok((await progress()) > stopped);
-    const offsets = async (ms) =>
-      lines.evaluateAll(
-        (els, t) =>
-          els.map((e) => {
-            const a = e.getAnimations()[0];
-            a.pause();
-            a.currentTime = t;
-            return parseFloat(getComputedStyle(e).strokeDashoffset);
-          }),
-        ms,
-      );
-    for (const t of [4200, 14200, 24200])
-      assert.ok(Math.abs((await offsets(t))[0]) < 0.001);
-    const [tail, head] = await offsets(6500);
-    assert.ok(tail < 0 && tail > -1 && head > 0 && head < 1);
-    assert.ok(Math.abs((await offsets(9200))[1]) < 0.001);
+    for (const cycle of [0, 1, 2]) {
+      for (const t of [1200, 4700, 11400]) {
+        const sample = await p.locator(".growth-stage").evaluate(
+          async (el, ms) => {
+            for (const a of el.getAnimations({ subtree: true })) {
+              a.pause();
+              a.currentTime = ms;
+            }
+            await new Promise((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(resolve)),
+            );
+            return [
+              parseFloat(
+                getComputedStyle(el.querySelector(".beam")).strokeDashoffset,
+              ),
+              [...el.querySelectorAll("li")].filter(
+                (li) => +getComputedStyle(li).opacity > 0.9,
+              ).length,
+            ];
+          },
+          cycle * 13000 + t,
+        );
+        assert.ok(Math.abs(sample[0] - Math.max(0, 1 - t / 10500)) < 0.01);
+        assert.equal(sample[1], t === 1200 ? 0 : t === 4700 ? 2 : 5);
+      }
+    }
     await p.emulateMedia({ reducedMotion: "reduce" });
     await p.waitForSelector(".draw", { state: "detached" });
     await p.reload();
@@ -127,7 +138,7 @@ for (const channel of ["chrome", "msedge"]) {
     assert.deepEqual(errors, []);
     console.log(
       channel,
-      "geometry, overlap, 3 cycles, offscreen suspension and reduced motion passed",
+      "geometry, timed reveals, 3 cycles, offscreen suspension and reduced motion passed",
     );
   } finally {
     await b.close();
