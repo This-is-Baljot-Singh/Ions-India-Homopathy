@@ -163,65 +163,6 @@ header:before {
   backdrop-filter: blur(6px);
   mask-image: linear-gradient(#000 66%, transparent);
 }
-@media (max-width: 767px) {
-  .hero {
-    padding-top: clamp(28px, 6svh, 60px);
-    min-height: min(780px, calc(100svh - 68px));
-  }
-  .hero .fan {
-    display: flex;
-    --card: clamp(208px, 61vw, 280px);
-    width: 100vw;
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    overflow-x: auto;
-    overscroll-behavior-inline: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    margin: 6px 0 0;
-    gap: clamp(11px, 3.6vw, 22px);
-    padding: 54px calc((100% + 2 * var(--edge) - var(--card)) / 2) 48px;
-  }
-  .fan::-webkit-scrollbar {
-    display: none;
-  }
-  .fan a {
-    flex: 0 0 var(--card);
-    scroll-snap-align: center;
-    scroll-snap-stop: always;
-  }
-  .fan .float {
-    transform: translateY(var(--lift, 0)) rotate(var(--angle, 0deg));
-  }
-  .fan .face {
-    min-height: clamp(280px, 77vw, 342px);
-    padding: 20px;
-    border-radius: 20px;
-    box-shadow:
-      inset 0 1px 2px #fff3,
-      inset 0 -10px 20px #18000266,
-      0 4px #360502,
-      0 14px 24px #15000188;
-  }
-  .fan .face strong {
-    font-size: clamp(1.4rem, 6vw, 1.65rem);
-  }
-  .fan .face small {
-    font-size: 0.94rem;
-  }
-
-  .fan a:focus-visible {
-    border-radius: 20px;
-  }
-  .scroll {
-    margin-top: -6px;
-  }
-}
-@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
-  .fan .float {
-    transform: none;
-  }
-}
 header nav span {
   padding: 12px 0;
   cursor: default;
