@@ -10,7 +10,8 @@ export function carousel(fan: HTMLElement, lowData = false) {
     frame = 0,
     last = 0,
     velocity = 0,
-    direction = 1,
+    direction = -1,
+    depth = 0,
     boost = 0,
     lastScroll = scrollY,
     visible = true,
@@ -48,7 +49,7 @@ export function carousel(fan: HTMLElement, lowData = false) {
       pointer === -1 &&
       !reduce.matches &&
       !lowData &&
-      (!paused || boost > 1)
+      !paused
     )
       frame = requestAnimationFrame(tick);
   }
@@ -58,12 +59,21 @@ export function carousel(fan: HTMLElement, lowData = false) {
     last = now;
     if (pointer !== -1 || keyboard || !mobile.matches || reduce.matches) return;
     const target =
-      direction * ((paused ? 0 : clamp(pitch * 0.125, 22, 36)) + boost);
+      direction *
+      (paused ? 0 : clamp(pitch * 0.125, 22, 36) * (1 + depth * 4.5) + boost);
     velocity += (target - velocity) * (1 - Math.exp(-dt * 5));
     boost *= Math.exp(-dt * 4);
     index += (velocity * dt) / pitch;
     paint();
     wake();
+  }
+  function measureDepth() {
+    // Retain the selected speed until scroll position changes, even at rest.
+    depth = clamp(
+      scrollY / Math.max(1, fan.offsetTop + fan.offsetHeight),
+      0,
+      1,
+    );
   }
   function sync() {
     cancelAnimationFrame(frame);
@@ -78,6 +88,7 @@ export function carousel(fan: HTMLElement, lowData = false) {
     }
     fan.setAttribute("data-loop", "");
     pitch = cards[0].offsetWidth - 3;
+    measureDepth();
     paint();
     wake();
   }
@@ -204,6 +215,8 @@ export function carousel(fan: HTMLElement, lowData = false) {
   window.addEventListener(
     "scroll",
     () => {
+      if (!mobile.matches) return;
+      measureDepth();
       const delta = Math.abs(scrollY - lastScroll);
       lastScroll = scrollY;
       if (
@@ -215,7 +228,8 @@ export function carousel(fan: HTMLElement, lowData = false) {
         lowData
       )
         return;
-      boost = Math.min(660, boost + delta * 1.65);
+      if (paused) return;
+      boost = Math.min(240, boost + delta * 0.75);
       wake();
     },
     { signal, passive: true },

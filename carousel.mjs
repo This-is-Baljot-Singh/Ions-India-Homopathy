@@ -21,7 +21,30 @@ try {
     await wait(ms);
     return (await x()) - a;
   };
-  assert.ok((await drift()) > 3, "idle right");
+  const cruise = async (top) => {
+    await p.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), top);
+    await wait(1450);
+    const t = performance.now();
+    const distance = await drift(550);
+    const period = await p
+      .locator(".fan a")
+      .first()
+      .evaluate((el) => (el.offsetWidth - 3) * 5);
+    return (
+      ((distance - Math.round(distance / period) * period) * 1000) /
+      (performance.now() - t)
+    );
+  };
+  const speeds = [];
+  for (const top of [0, 140, 310, 0]) speeds.push(await cruise(top));
+  console.log("Settled speeds at 0/140/310/0px:", speeds.map(Math.round));
+  assert.ok(
+    speeds[0] < -10 &&
+      speeds[1] < speeds[0] - 8 &&
+      speeds[2] < speeds[1] - 8 &&
+      Math.abs(speeds[3] - speeds[0]) < 9,
+    "persistent RTL speed by scroll depth",
+  );
   const y = await p
     .locator(".fan")
     .evaluate((e) => e.getBoundingClientRect().top + e.offsetHeight / 2);

@@ -19,32 +19,18 @@
     container-type: inline-size;
     isolation: isolate;
   }
-  .growth-stage:before {
-    mask-image: radial-gradient(ellipse, black 38%, transparent 73%);
-    content: "";
-    position: absolute;
-    inset: -15%;
-    z-index: -1;
-    background:
-      radial-gradient(ellipse 54% 36% at 45% 25%, #cb3109aa, transparent),
-      radial-gradient(ellipse at 52% 62%, #45000bba 12%, transparent 66%);
-  }
   .growth .growth-stage h2 {
     position: absolute;
     z-index: 1;
-    top: 5.3%;
+    top: 7.1%;
     width: 100%;
-    line-height: 1.1;
     font:
-      600 23.6cqw/1.1 "Playfair Display Variable",
-      Georgia,
-      serif;
-    color: transparent;
-    letter-spacing: -0.045em;
-    background: linear-gradient(#fff7ac 15%, #ffcb50 50%, #ff7b19 95%);
-    background-clip: text;
-    text-shadow: none;
-    filter: drop-shadow(0 3px 4px #400000d9);
+      650 20cqw/1.12 "Outfit Variable",
+      Arial,
+      sans-serif;
+    color: var(--cream);
+    letter-spacing: -0.055em;
+    text-shadow: 0 3px 14px #30030466;
   }
   .growth-stage .trail,
   .growth-stage ol {
@@ -63,17 +49,17 @@
     filter: none;
   }
   .trail .beam {
-    stroke: #fff9a6;
+    stroke: var(--gold);
     stroke-width: 3.2;
     stroke-linecap: round;
-    filter: drop-shadow(0 0 2px #ffdc40) drop-shadow(0 0 5px #ff8100)
-      drop-shadow(0 0 9px #ff6412);
+    filter: drop-shadow(0 0 2px var(--gold)) drop-shadow(0 0 5px #bd310d)
+      drop-shadow(0 0 9px #7b1609);
   }
   .spark,
   .tip {
-    fill: #ffffbf;
+    fill: var(--cream);
     stroke: none;
-    filter: drop-shadow(0 0 4px #ffdb11) drop-shadow(0 0 10px #ff6900);
+    filter: drop-shadow(0 0 4px var(--gold)) drop-shadow(0 0 10px #bd310d);
   }
   .tip {
     opacity: 0;
@@ -116,10 +102,10 @@
     height: auto;
     aspect-ratio: 1;
     background: radial-gradient(#a8301044, #fa732510);
-    color: #ffefb0;
-    border: 1.4px solid #ffe080;
+    color: var(--gold);
+    border: 1.4px solid var(--gold);
     box-shadow:
-      0 0 5px #ffa52e,
+      0 0 5px #ffd17a88,
       inset 0 0 12px #ff8e0029;
   }
   .growth-stage li:nth-child(even) .medal {
@@ -128,7 +114,7 @@
   .medal svg {
     width: 57%;
     height: 57%;
-    filter: drop-shadow(0 0 3px #ff7900);
+    filter: drop-shadow(0 0 3px #bd310d);
   }
   .growth-stage li div {
     position: absolute;
@@ -138,10 +124,10 @@
     height: auto;
     width: 32%;
     font:
-      400 5.3cqw/1.12 Georgia,
-      "Times New Roman",
-      serif;
-    color: #fff6d7;
+      500 5.2cqw/1.14 "Outfit Variable",
+      Arial,
+      sans-serif;
+    color: var(--cream);
     text-shadow: 0 2px 3px #2d0000;
   }
   .growth-stage li:nth-child(even) div {
@@ -156,11 +142,11 @@
     color: inherit;
     white-space: nowrap;
     font:
-      400 9.9cqw/1 Georgia,
-      "Times New Roman",
-      serif;
+      650 9.2cqw/1 "Outfit Variable",
+      Arial,
+      sans-serif;
     letter-spacing: -0.035em;
-    border-bottom: 1px solid #ffc178;
+    border-bottom: 1px solid var(--gold);
     padding-bottom: 0.42cqw;
     margin-bottom: 0.45cqw;
   }
@@ -176,8 +162,8 @@
     translate: 50% 50%;
     font-size: 2.8cqw;
     text-shadow:
-      0 0 4px #ff9000,
-      0 0 10px #ff3c00;
+      0 0 4px var(--gold),
+      0 0 10px #bd310d;
   }
   .growth-stage li:nth-child(even) .metric:after {
     right: 100%;

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 // The portrait track shares the reference clip's 576 x 1024 coordinate space.
 const d =
-  "M251 137 C402 47 547 103 560 184 C577 332 296 173 126 244 A54 54 0 0 0 126 352 C211 392 349 340 450 389 A54 54 0 0 1 450 497 C378 538 230 483 126 535 A54 54 0 0 0 126 643 C208 681 367 636 450 681 A54 54 0 0 1 450 789 C355 830 234 775 126 827 A54 54 0 0 0 126 935 C222 978 343 903 472 970 Q534 1009 576 1006";
+  "M248 46 C386 2 553 42 560 153 C569 323 296 173 126 244 A54 54 0 0 0 126 352 C211 392 349 340 450 389 A54 54 0 0 1 450 497 C378 538 230 483 126 535 A54 54 0 0 0 126 643 C208 681 367 636 450 681 A54 54 0 0 1 450 789 C355 830 234 775 126 827 A54 54 0 0 0 126 935 C222 978 343 903 472 970 Q534 1009 576 1006";
 const spark = "M0 -22 Q1 -2 20 0 Q1 2 0 22 Q-1 2 -20 0 Q-1 -2 0 -22";
 export default function Path() {
   const ref = useRef<SVGSVGElement>(null);
@@ -118,23 +118,12 @@ export default function Path() {
       className={`trail ${enabled ? "draw" : ""} ${visible ? "" : "idle"}`}
     >
       <svg ref={ref} viewBox="0 0 576 1024">
-        <defs>
-          <linearGradient id="ribbon">
-            <stop stopColor="#ff8922" stopOpacity=".12" />
-            <stop offset="1" stopColor="#ff690e" stopOpacity=".46" />
-          </linearGradient>
-        </defs>
-        <path
-          fill="url(#ribbon)"
-          stroke="none"
-          d="M0 967 C200 1047 300 856 576 995 V1024 Q340 977 0 1024Z"
-        />
         <path className="beam" d={d} pathLength="1" />
         <g className="tip">
           <path d={spark} />
         </g>
         {[
-          [373, 94],
+          [373, 29],
           [126, 244],
           [126, 352],
           [450, 389],

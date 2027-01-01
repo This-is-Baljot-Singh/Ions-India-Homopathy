@@ -98,7 +98,7 @@ header nav {
   overflow: clip;
   line-height: 1.14;
   padding-bottom: 0.09em;
-  margin-bottom: -0.32em;
+  margin-bottom: -0.365em;
 }
 .hero h1 b {
   display: block;
@@ -572,7 +572,7 @@ header nav {
     top: max(11%, 110px);
   }
   .growth li .metric {
-    top: 55%;
+    top: calc(50% + clamp(42px, 6.2vh, 65px));
     writing-mode: horizontal-tb;
     font:
       680 clamp(1.45rem, 2.55vw, 3.8rem)/1 "Outfit Variable",
@@ -581,23 +581,21 @@ header nav {
     letter-spacing: -0.03em;
   }
   .growth li:nth-child(even) .metric {
-    top: 42%;
+    top: calc(50% - clamp(42px, 6.2vh, 65px) - clamp(38px, 3vw, 65px));
   }
   .growth .metric span {
     color: inherit;
     font-size: inherit;
   }
   .growth .unit {
-    top: 70%;
-    font-size: clamp(1.08rem, 1.58vw, 1.94rem);
+    top: calc(50% + clamp(42px, 6.2vh, 65px) + clamp(38px, 3vw, 65px));
+    font-size: clamp(1.25rem, 1.96vw, 2.3rem);
     font-weight: 500;
   }
   .growth li:nth-child(even) .unit {
-    top: 81%;
+    top: calc(50% - clamp(42px, 6.2vh, 65px));
   }
-  .growth li:nth-child(3) .unit {
-    top: 90%;
-  }
+
   @media (prefers-reduced-motion: no-preference) {
     .growth[data-motion][data-entered] .arc {
       stroke-dasharray: 1 1;
