@@ -4,7 +4,7 @@ import GrowthSphere from "./growth-sphere";
 
 // The portrait track starts at the right edge; keep the milestone coordinates when cropping the lead-in.
 const d =
-  "M574 148 C550 226 304 194 126 244 A54 54 0 0 0 126 352 C211 392 349 340 450 389 A54 54 0 0 1 450 497 C378 538 230 483 126 535 A54 54 0 0 0 126 643 C208 681 367 636 450 681 A54 54 0 0 1 450 789 C355 830 234 775 126 827 A54 54 0 0 0 126 935 C222 978 343 903 472 970 Q534 1009 576 1006";
+  "M576 148 C550 226 304 194 126 244 A54 54 0 0 0 126 352 C211 392 349 340 450 389 A54 54 0 0 1 450 497 C378 538 230 483 126 535 A54 54 0 0 0 126 643 C208 681 367 636 450 681 A54 54 0 0 1 450 789 C355 830 234 775 126 827 A54 54 0 0 0 126 935 C222 978 343 903 472 970 Q534 1009 576 1006";
 const spark = "M0 -22 Q1 -2 20 0 Q1 2 0 22 Q-1 2 -20 0 Q-1 -2 0 -22";
 // The glint runs on a quiet backing stroke, independently of the brighter sweep.
 function paintLight(

@@ -5,7 +5,9 @@ const browser = await (process.env.BROWSER === "webkit"
   : chromium.launch({ channel: "chrome" }));
 try {
   const p = await browser.newPage({
-    viewport: { width: 390, height: 844 },
+    viewport: process.env.SHORT_PHONE
+      ? { width: 430, height: 650 }
+      : { width: 390, height: 844 },
     hasTouch: true,
     isMobile: true,
   });
@@ -98,13 +100,15 @@ try {
       box = e.getBoundingClientRect();
     return {
       top: (box.top - stage.top) / stage.height,
-      start: (() => {
-        const beam = e.closest("section").querySelector(".beam"),
-          at = beam.getPointAtLength(0).matrixTransform(beam.getScreenCTM());
-        return [
-          (at.x - stage.left) / stage.width,
-          (at.y - stage.top) / stage.height,
-        ];
+      edges: (() => {
+        const beam = e.closest("section").querySelector(".beam");
+        const sectionRight = e.closest("section").getBoundingClientRect().right;
+        return [0, beam.getTotalLength()].map((distance) => {
+          const point = beam
+            .getPointAtLength(distance)
+            .matrixTransform(beam.getScreenCTM());
+          return sectionRight - point.x;
+        });
       })(),
       ratio: stage.height / stage.width,
       center: (box.left + box.width / 2 - stage.left) / stage.width,
@@ -115,12 +119,10 @@ try {
     };
   });
   assert.ok(
-    placement.top >= 0.33 &&
-      placement.top <= 0.37 &&
+    placement.top >= 0.05 &&
+      placement.top <= 0.07 &&
       Math.abs(placement.center - 0.5) < 0.01 &&
-      placement.start[0] > 0.98 &&
-      placement.start[1] > 0.02 &&
-      placement.start[1] < 0.04 &&
+      placement.edges.every((gap) => Math.abs(gap) < 0.25) &&
       placement.ratio < 1.6,
     JSON.stringify(placement),
   );

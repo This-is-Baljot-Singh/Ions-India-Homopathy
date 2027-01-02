@@ -484,7 +484,7 @@ header nav {
       710 22vw/0.94 var(--outfit),
       Arial,
       sans-serif;
-    letter-spacing: -0.07em;
+    letter-spacing: normal;
     color: #fff3;
     text-shadow: none;
   }
@@ -727,7 +727,7 @@ header nav {
 }
 @media (min-width: 960px) {
   .growth h2 {
-    font-size: 25vw;
+    font-size: 23vw;
     opacity: 0.82;
   }
 

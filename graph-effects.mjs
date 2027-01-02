@@ -68,6 +68,23 @@ try {
       Math.abs(back[0] - start[0]) < 2,
     JSON.stringify({ start, mid, end, back }),
   );
+  for (const width of [320, 390, 430, 768, 959, 960, 1440, 1920]) {
+    await p.setViewportSize({ width, height: 900 });
+    const heading = await p.locator("#growth h2").evaluate((e) => ({
+      spacing: getComputedStyle(e).letterSpacing,
+      word: e.getBoundingClientRect().width,
+      stage: e.closest("section").clientWidth,
+    }));
+    assert.ok(
+      heading.spacing === "normal" || parseFloat(heading.spacing) >= 0,
+      JSON.stringify({ width, heading }),
+    );
+    assert.ok(
+      heading.word < heading.stage * 0.99,
+      JSON.stringify({ width, heading }),
+    );
+  }
+  await p.setViewportSize({ width: 1440, height: 900 });
   await p
     .locator(".social-bars")
     .evaluate((e) =>
