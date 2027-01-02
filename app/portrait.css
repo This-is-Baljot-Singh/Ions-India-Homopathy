@@ -182,7 +182,7 @@
   }
   .draw .beam {
     stroke-dasharray: 1 1;
-    animation: follow 12s linear infinite both;
+    animation: follow 10.2s linear both;
   }
   .growth-stage:has(.pending) li,
   .pending svg,
@@ -194,24 +194,13 @@
   .trail.idle .beam {
     animation-play-state: paused;
   }
-  .trail:not(.draw) .next {
-    display: none;
-  }
-  .draw .next {
-    animation-delay: 6s;
-  }
-  /* 5.2s draw, .4s hold, 5.2s forward erase. Next head trails by .4s. */
   @keyframes follow {
     0% {
       stroke-dashoffset: 1;
     }
-    43.333333%,
-    46.666667% {
-      stroke-dashoffset: 0;
-    }
-    90%,
+    50.980392%,
     100% {
-      stroke-dashoffset: -1;
+      stroke-dashoffset: 0;
     }
   }
 }

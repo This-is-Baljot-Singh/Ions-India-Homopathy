@@ -114,7 +114,7 @@ if (mode === "bench") {
           });
           assert.equal(
             await line.evaluate((e) => getComputedStyle(e).animationDuration),
-            "12s",
+            "10.2s",
           );
           if (width === 390) {
             const stats = () =>

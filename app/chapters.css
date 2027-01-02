@@ -587,8 +587,9 @@
 .graph-panel {
   --graph-light: #fff0bc;
   --graph-gold: #ffd17a;
-  --graph-amber: #ff9c4a;
-  --graph-copper: #e47738;
+  --graph-amber: #ffae66;
+  --graph-copper: #f18a4e;
+  --graph-terracotta: #e17a49;
   --graph-rule: #ffd2a140;
   background:
     radial-gradient(ellipse at 26% 10%, #a9331955, transparent 79%),
@@ -606,24 +607,42 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .social-bars {
-  gap: clamp(4px, 1.3cqw, 9px);
-  padding: 4.2%;
+  --bars-pad: 4.2%;
+  --bars-gap: clamp(3px, 1.45cqw, 9px);
+  --bar-column: calc((100% - 2 * var(--bars-pad) - 2 * var(--bars-gap)) / 3);
+  gap: var(--bars-gap);
+  padding: var(--bars-pad);
+}
+.bar-outline {
+  position: absolute;
+  pointer-events: none;
+  inset: var(--bars-pad) auto var(--bars-pad) var(--bars-pad);
+  width: var(--bar-column);
+  border: 1px solid #ffd178bd;
+  border-radius: 8px;
+  box-shadow:
+    0 0 10px #f6a24b3d,
+    inset 0 -2px #ffd27b24;
+  opacity: 0;
+  z-index: 1;
 }
 .bar-column {
   display: grid;
   grid-template-rows: auto 1fr;
   min-width: 0;
-  padding: 10% 8% 14%;
-  border: 1px solid #ffca8722;
-  border-radius: 7px;
-  background: linear-gradient(155deg, #b649202f, #5d180d50);
+  padding: 11% 8% 14%;
+  border: 1px solid #ffca8729;
+  border-radius: 8px;
+  background:
+    radial-gradient(ellipse at 32% 64%, #b844213c, transparent 84%),
+    linear-gradient(155deg, #a7391820, #4b120f68);
   box-shadow:
     inset 0 1px #ffe2ad16,
     0 4px 10px #24030538;
 }
 .bar-column span {
   color: var(--cream);
-  font-size: clamp(0.67rem, 3.1cqw, 1.12rem);
+  font-size: clamp(0.66rem, 3.1cqw, 1.12rem);
   font-weight: 600;
 }
 .bar-group {
@@ -631,25 +650,66 @@
   align-items: end;
   gap: 6%;
   margin-top: auto;
-  height: 74%;
+  height: 76%;
   border-bottom: 1px solid #ffcc8b4f;
 }
 .bar-group i {
+  position: relative;
   flex: 1;
   min-width: 0;
   transform-origin: bottom;
-  border-radius: 100vw 100vw 1px 1px;
-  background: linear-gradient(
-    90deg,
-    #e58939,
-    #ffbc60 29%,
-    #ffd886 72%,
-    #ffc368
-  );
+  border-radius: 100vw 100vw 2px 2px;
+  background-color: var(--bar-tone);
+  background-image:
+    linear-gradient(to top, #a34b111e, transparent 19%),
+    linear-gradient(
+      90deg,
+      var(--bar-shade),
+      transparent 51%,
+      var(--bar-rim) 92%,
+      #fff2b8 100%
+    );
   box-shadow:
-    inset 0 1px #fff0b3cc,
+    inset 0 1px #fff1bf9c,
     1px 2px 3px #49110982,
-    0 0 7px #ffaf4b40;
+    0 0 5px #ffaf4b32;
+}
+/* Shared gold material, lit from the left across the panel. */
+.bar-column:nth-of-type(1) {
+  --bar-tone: #f9c142;
+  --bar-shade: #f5ac33;
+  --bar-rim: #ffdc64;
+}
+.bar-column:nth-of-type(2) {
+  --bar-tone: #f7b32e;
+  --bar-shade: #f69b20;
+  --bar-rim: #ffd568;
+}
+.bar-column:nth-of-type(3) {
+  --bar-tone: #f9a119;
+  --bar-shade: #f39112;
+  --bar-rim: #ffc653;
+}
+.bar-group i::before,
+.bar-group i::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  background: var(--bar-tone);
+}
+.bar-group i::before {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  bottom: calc(100% + 4px);
+  opacity: 0.63;
+}
+.bar-group i::after {
+  width: 30%;
+  height: 1px;
+  top: calc(100% + 4px);
+  opacity: 0.42;
 }
 .recognition-rings svg {
   display: block;
@@ -667,16 +727,16 @@
   stroke-width: 1;
 }
 .ring-lane {
-  --lane: #ffd17a;
+  --lane: var(--graph-gold);
 }
 .ring-lane:nth-of-type(2) {
-  --lane: #ffae66;
+  --lane: var(--graph-amber);
 }
 .ring-lane:nth-of-type(3) {
-  --lane: #f18a4e;
+  --lane: var(--graph-copper);
 }
 .ring-lane:nth-of-type(4) {
-  --lane: #e17a49;
+  --lane: var(--graph-terracotta);
 }
 .ring-segment {
   stroke: var(--lane);
@@ -700,6 +760,42 @@
 @media (prefers-reduced-motion: no-preference) {
   .social-bars[data-seen] .bar-column span {
     animation: readAcross 0.52s var(--settle) 0.1s backwards;
+  }
+  .social-bars[data-seen] .bar-outline {
+    animation: frameBars 4.8s linear 1.5s infinite both;
+    animation-play-state: paused;
+  }
+  .social-bars[data-seen][data-shown="true"] .bar-outline {
+    animation-play-state: running;
+  }
+  @keyframes frameBars {
+    0% {
+      opacity: 0;
+      transform: translateX(0);
+    }
+    5%,
+    25% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    34%,
+    55% {
+      opacity: 1;
+      transform: translateX(calc(100% + var(--bars-gap)));
+    }
+    64%,
+    88% {
+      opacity: 1;
+      transform: translateX(calc(200% + 2 * var(--bars-gap)));
+    }
+    94% {
+      opacity: 0;
+      transform: translateX(calc(200% + 2 * var(--bars-gap)));
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(0);
+    }
   }
   .social-bars[data-seen] .bar-group i {
     animation: raiseBar 0.42s var(--settle) backwards;

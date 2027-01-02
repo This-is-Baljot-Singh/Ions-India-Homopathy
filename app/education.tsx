@@ -314,11 +314,12 @@ export default function Education() {
           </p>
         </div>
         <div className="panel graph-panel social-bars" aria-hidden="true">
+          <span className="bar-outline" />
           {(
             [
-              ["Facebook", [65, 91, 48]],
-              ["Instagram", [84, 94, 81]],
-              ["YouTube", [54, 86, 62]],
+              ["Facebook", [72, 93, 47]],
+              ["Instagram", [96, 83, 93]],
+              ["YouTube", [54, 88, 48]],
             ] as const
           ).map(([name, shape], i) => (
             <div className="bar-column" key={name}>

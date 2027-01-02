@@ -54,8 +54,28 @@ try {
       await touch("touchMove", 195 + sign * (i * 17 - 100));
       await wait(19);
     }
+    const before = await x();
     await touch("touchEnd");
-    await wait(950);
+    await wait(45);
+    const early = await x();
+    await wait(170);
+    const middle = await x();
+    await wait(172);
+    const late = await x();
+    const period = await p
+      .locator(".fan a")
+      .first()
+      .evaluate((e) => (e.offsetWidth - 3) * 5);
+    function delta(a, b) {
+      const d = b - a;
+      return (d - Math.round(d / period) * period) * sign;
+    }
+    assert.ok(
+      delta(before, early) > 4 &&
+        delta(early, middle) > delta(middle, late) + 3,
+      JSON.stringify({ sign, before, early, middle, late }),
+    );
+    await wait(1150);
   }
   for (const sign of [-1, 1]) {
     const prev = await x();

@@ -33,6 +33,7 @@ export default function Path() {
   const [enabled, setEnabled] = useState(false);
   const [started, setStarted] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [settled, setSettled] = useState(false);
   useEffect(() => {
     const svg = ref.current!,
       list = svg.closest("section")!.querySelector("ol")!;
@@ -110,8 +111,12 @@ export default function Path() {
     }
     function start() {
       cancelAnimationFrame(id);
-      if (!enabled || !visible) {
+      if (!enabled) {
         clear();
+        return;
+      }
+      if (!visible) {
+        tip.style.opacity = "0";
         return;
       }
       if (!compact.matches) {
@@ -134,6 +139,10 @@ export default function Path() {
         id = requestAnimationFrame(followWave);
         return;
       }
+      if (settled) {
+        clear();
+        return;
+      }
       const animation = line.getAnimations()[0];
       if (!animation) {
         if (retries++ < 5) {
@@ -144,12 +153,16 @@ export default function Path() {
         setEnabled(false);
         return;
       }
-      // Each 12s cycle contains two passes, staggered by six seconds.
       const length = line.getTotalLength();
-      let revealed = false;
+      const finish = Number(animation.effect?.getTiming().duration);
+      let revealed = Number(animation.currentTime) > 5500;
       function tick() {
         const elapsed = Number(animation.currentTime) || 0;
         // Once the five milestones are visible, never reset them on another pass.
+        if (elapsed >= finish) {
+          setSettled(true);
+          return;
+        }
         const cueTime = (elapsed * 10500) / 5200;
         if (!revealed) {
           for (const { el, at } of cues) {
@@ -158,9 +171,9 @@ export default function Path() {
             );
             if (el.style.opacity !== opacity) el.style.opacity = opacity;
           }
-          if (elapsed > 5200) revealed = true;
+          if (elapsed > 5500) revealed = true;
         }
-        const travel = (elapsed % 12000) - 2600;
+        const travel = elapsed - 2600;
         paintLight(tip, line, length, travel, 7500, 0.28, 0.72);
         id = requestAnimationFrame(tick);
       }
@@ -172,16 +185,15 @@ export default function Path() {
       cancelAnimationFrame(id);
       compact.removeEventListener("change", start);
     };
-  }, [enabled, visible]);
+  }, [enabled, visible, settled]);
   return (
     <div
       aria-hidden="true"
-      className={`trail ${enabled ? (started ? "draw" : "pending") : ""} ${visible ? "" : "idle"}`}
+      className={`trail ${settled ? "settled" : enabled ? (started ? "draw" : "pending") : ""} ${visible ? "" : "idle"}`}
     >
       <svg ref={ref} viewBox="0 0 576 1024">
         <path className="beam-central" d={d} pathLength="1" />
         <path className="beam" d={d} pathLength="1" />
-        <path className="beam next" d={d} pathLength="1" />
         <g className="tip">
           <GrowthSphere id="portrait-sphere" radius={3.4} />
         </g>

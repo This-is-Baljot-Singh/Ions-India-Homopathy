@@ -86,7 +86,7 @@ for (const channel of ["chrome", "msedge"]) {
     }
     const lines = p.locator(".trail .beam");
     await p.waitForSelector(".draw");
-    assert.equal(await lines.count(), 2);
+    assert.equal(await lines.count(), 1);
     const progress = () =>
       lines.first().evaluate((e) => e.getAnimations()[0].currentTime);
     const initial = await progress();
@@ -101,37 +101,33 @@ for (const channel of ["chrome", "msedge"]) {
     await go();
     await p.waitForTimeout(300);
     assert.ok((await progress()) > stopped);
-    for (const t of [600, 2400, 5350, 6400, 9100, 11450, 12800, 18500, 24700]) {
-      const [offsets, count] = await p
+    for (const t of [600, 2400, 5350, 9000]) {
+      const [offset, count] = await p
         .locator(".growth-stage")
         .evaluate(async (el, ms) => {
-          const paths = [...el.querySelectorAll(".beam")];
-          for (const path of paths) {
-            const a = path.getAnimations()[0];
-            a.pause();
-            a.currentTime = ms;
-          }
-          await new Promise((resolve) =>
-            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          const path = el.querySelector(".beam"),
+            a = path.getAnimations()[0];
+          a.pause();
+          a.currentTime = ms;
+          await new Promise((r) =>
+            requestAnimationFrame(() => requestAnimationFrame(r)),
           );
           return [
-            paths.map((e) => parseFloat(getComputedStyle(e).strokeDashoffset)),
+            parseFloat(getComputedStyle(path).strokeDashoffset),
             [...el.querySelectorAll("li")].filter(
               (e) => +getComputedStyle(e).opacity > 0.99,
             ).length,
           ];
         }, t);
       assert.equal(count, t === 600 ? 0 : t === 2400 ? 2 : 5);
-      if (t === 5350) assert.ok(Math.abs(offsets[0]) < 0.01);
-      if (t === 11450) assert.ok(Math.abs(offsets[1]) < 0.01);
-      if (t === 6400 || t === 9100) {
-        assert.ok(offsets[0] < 0 && offsets[1] > 0);
-        assert.ok(
-          Math.abs(-offsets[0] - (1 - offsets[1]) - 0.4 / 5.2) < 0.01,
-          "moving gap",
-        );
-      }
+      if (t >= 5350) assert.ok(Math.abs(offset) < 0.01);
     }
+    await lines.first().evaluate((e) => e.getAnimations()[0].finish());
+    await p.waitForSelector(".trail.settled", { state: "attached" });
+    assert.equal(
+      await lines.first().evaluate((e) => e.getAnimations().length),
+      0,
+    );
     await p.emulateMedia({ reducedMotion: "reduce" });
     await p.waitForSelector(".draw", { state: "detached" });
     await p.reload();
@@ -143,7 +139,7 @@ for (const channel of ["chrome", "msedge"]) {
     assert.deepEqual(errors, []);
     console.log(
       channel,
-      "geometry, timed reveals, 3 cycles, offscreen suspension and reduced motion passed",
+      "geometry, timed reveals, one-shot hold, offscreen suspension and reduced motion passed",
     );
   } finally {
     await b.close();

@@ -23,7 +23,14 @@ export function carousel(fan: HTMLElement, lowData = false) {
   let direction = -1,
     boost = 0,
     last = 0,
-    velocity = 0;
+    velocity = 0,
+    coast = 0;
+  const samples: { x: number; time: number }[] = [];
+  function sample(e: PointerEvent) {
+    samples.push({ x: e.clientX, time: e.timeStamp });
+    while (samples.length > 1 && e.timeStamp - samples[0].time > 155)
+      samples.shift();
+  }
   const wrap = (n: number) =>
     n - cards.length * Math.floor(n / cards.length + 0.5);
   function paint() {
@@ -39,12 +46,12 @@ export function carousel(fan: HTMLElement, lowData = false) {
   function stop() {
     cancelAnimationFrame(frame);
     frame = 0;
-    boost = velocity = 0;
+    boost = velocity = coast = 0;
   }
   function wake() {
     if (
       !frame &&
-      (drag || boost > 0 || velocity > 0) &&
+      (drag || boost > 0 || velocity > 0 || Math.abs(coast) > 0) &&
       visible &&
       !document.hidden &&
       mobile.matches
@@ -61,7 +68,13 @@ export function carousel(fan: HTMLElement, lowData = false) {
       velocity += (boost - velocity) * (1 - Math.exp(-dt * 14));
       boost *= Math.exp(-dt * 6);
       index += (direction * velocity * dt) / pitch;
-      if (velocity + boost > 1) frame = requestAnimationFrame(tick);
+      if (coast) {
+        const decay = Math.exp(-6.4 * dt);
+        index += (coast * (1 - decay)) / (6.4 * pitch);
+        coast *= decay;
+        if (Math.abs(coast) < 5) coast = 0;
+      }
+      if (velocity + boost > 1 || coast) frame = requestAnimationFrame(tick);
       else velocity = boost = 0;
     }
     paint();
@@ -113,6 +126,8 @@ export function carousel(fan: HTMLElement, lowData = false) {
       pointer = e.pointerId;
       originX = x = e.clientX;
       originY = e.clientY;
+      samples.length = 0;
+      sample(e);
 
       suppress = drag = held = false;
       velocity = boost = 0;
@@ -138,6 +153,7 @@ export function carousel(fan: HTMLElement, lowData = false) {
         }
         drag = true;
       }
+      sample(e);
       const delta = e.clientX - x;
       index += delta / pitch;
       wake();
@@ -149,8 +165,36 @@ export function carousel(fan: HTMLElement, lowData = false) {
     "pointerup",
     (e) => {
       if (pointer !== e.pointerId) return;
-      if (drag) direction = Math.sign(x - originX) || direction;
+      const wasDragging = drag;
+      let release = 0;
+      if (wasDragging) {
+        direction = Math.sign(x - originX) || direction;
+        const newest = samples.at(-1),
+          oldest = samples[0];
+        if (
+          newest &&
+          oldest &&
+          newest.time - oldest.time >= 12 &&
+          e.timeStamp - newest.time < 170
+        ) {
+          release = Math.max(
+            -1250,
+            Math.min(
+              1250,
+              (1000 * (newest.x - oldest.x)) / (newest.time - oldest.time),
+            ),
+          );
+          release *= Math.max(
+            0,
+            1 - Math.max(0, e.timeStamp - newest.time - 65) / 105,
+          );
+        }
+      }
       stopPress();
+      if (wasDragging && !reduce.matches && Math.abs(release) > 12) {
+        coast = release;
+        wake();
+      }
     },
     { signal },
   );
