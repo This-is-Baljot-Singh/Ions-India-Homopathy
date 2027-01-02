@@ -22,16 +22,16 @@
   .growth .growth-stage h2 {
     position: absolute;
     z-index: 0;
-    top: 38%;
-    left: 3%;
+    top: 6%;
+    left: 50%;
+    translate: -50% 0;
     width: max-content;
-    --growth-title-center: 47cqw;
     --growth-title-rise: 28px;
     font:
-      760 29.5cqw/0.98 var(--outfit),
+      760 27.6cqw/0.98 var(--outfit),
       Arial,
       sans-serif;
-    color: rgba(255, 202, 141, 0.24);
+    color: rgba(255, 202, 141, 0.32);
     letter-spacing: -0.075em;
     text-shadow:
       0 1px #ffe6b526,

@@ -22,9 +22,31 @@ if (mode === "bench") {
       await c.send("Emulation.setCPUThrottlingRate", { rate: 4 });
       await p.addInitScript(() => {
         window.cls = window.lcp = 0;
+        window.shiftSources = [];
+        let score = 0,
+          first = -Infinity,
+          last = -Infinity;
         new PerformanceObserver((list) => {
-          for (const e of list.getEntries())
-            if (!e.hadRecentInput) window.cls += e.value;
+          for (const e of list.getEntries()) {
+            if (e.hadRecentInput) continue;
+            if (e.startTime - last >= 1000 || e.startTime - first >= 5000) {
+              first = e.startTime;
+              score = 0;
+            }
+            last = e.startTime;
+            score += e.value;
+            window.cls = Math.max(window.cls, score);
+            window.shiftSources.push({
+              time: Math.round(e.startTime),
+              value: e.value,
+              nodes: e.sources.map((s) => [
+                s.node?.nodeName,
+                s.node?.className,
+                s.previousRect.y,
+                s.currentRect.y,
+              ]),
+            });
+          }
         }).observe({ type: "layout-shift", buffered: true });
         new PerformanceObserver((list) => {
           window.lcp = list.getEntries().at(-1).startTime;
@@ -43,6 +65,7 @@ if (mode === "bench") {
             ),
             LCP: window.lcp,
             CLS: window.cls,
+            shifts: JSON.stringify(window.shiftSources),
             requests: items.length + 1,
             fonts: items
               .filter((e) => e.name.includes("woff"))

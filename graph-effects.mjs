@@ -38,17 +38,36 @@ try {
       .getAnimations()
       .some((a) => a.animationName === "growthTitle"),
   );
-  const title = await p.locator("#growth h2").evaluate((e) => {
-    const a = e.getAnimations().find((a) => a.animationName === "growthTitle");
-    a.pause();
-    a.currentTime = 300;
-    const box = e.getBoundingClientRect(),
-      center = box.left + box.width / 2;
-    a.finish();
-    return { center, end: e.getBoundingClientRect().left };
+  const center = (progress) =>
+    p.locator("#growth h2").evaluate(async (e, f) => {
+      const section = e.closest("section"),
+        rect = section.getBoundingClientRect();
+      scrollTo({
+        top: scrollY + rect.top + innerHeight * f,
+        behavior: "instant",
+      });
+      await new Promise((r) =>
+        requestAnimationFrame(() => requestAnimationFrame(r)),
+      );
+      const b = e.getBoundingClientRect();
+      return [b.left, b.left + b.width / 2];
+    }, progress);
+  await p.locator("#growth h2").evaluate(async (e) => {
+    await Promise.all(e.getAnimations().map((a) => a.finished));
   });
-  assert.ok(Math.abs(title.center - 720) < 2, JSON.stringify(title));
-  assert.ok(title.end < 25);
+  // Positive top means the section is still entering; near zero matches the screenshot.
+  const start = await center(-0.5),
+    mid = await center(-0.24),
+    end = await center(-0.01),
+    back = await center(-0.5);
+  assert.ok(
+    Math.abs(start[1] - 720) < 3 &&
+      mid[0] < start[0] - 10 &&
+      end[0] < mid[0] - 10 &&
+      end[0] < 25 &&
+      Math.abs(back[0] - start[0]) < 2,
+    JSON.stringify({ start, mid, end, back }),
+  );
   await p
     .locator(".social-bars")
     .evaluate((e) =>
@@ -84,6 +103,12 @@ try {
     ["rgb(249, 193, 66)", "rgb(247, 179, 46)", "rgb(249, 161, 25)"].map(
       (color) => Array.from({ length: 3 }, () => [color, true]),
     ),
+  );
+  assert.ok(
+    await p
+      .locator(".bar-group i")
+      .first()
+      .evaluate((e) => e.getAnimations()[0].effect.getTiming().duration > 420),
   );
   const border = p.locator(".bar-outline");
   await border.waitFor({ state: "attached", timeout: 2500 });

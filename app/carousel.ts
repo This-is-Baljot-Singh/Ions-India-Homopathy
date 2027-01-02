@@ -14,6 +14,7 @@ export function carousel(fan: HTMLElement, lowData = false) {
     visible = true,
     keyboard = false;
   let pointer = -1,
+    touchId = -1,
     originX = 0,
     originY = 0,
     x = 0,
@@ -27,10 +28,9 @@ export function carousel(fan: HTMLElement, lowData = false) {
     velocity = 0,
     coast = 0;
   const samples: { x: number; time: number }[] = [];
-  function sample(e: PointerEvent) {
-    samples.push({ x: e.clientX, time: e.timeStamp });
-    while (samples.length > 1 && e.timeStamp - samples[0].time > 155)
-      samples.shift();
+  function sample(nextX: number, time: number) {
+    samples.push({ x: nextX, time });
+    while (samples.length > 1 && time - samples[0].time > 155) samples.shift();
   }
   const wrap = (n: number) =>
     n - cards.length * Math.floor(n / cards.length + 0.5);
@@ -65,7 +65,7 @@ export function carousel(fan: HTMLElement, lowData = false) {
     frame = 0;
     const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
     last = now;
-    if (pointer === -1 && !keyboard && !reduce.matches && !lowData) {
+    if (pointer === -1 && touchId === -1 && !keyboard && !reduce.matches) {
       velocity += (boost - velocity) * (1 - Math.exp(-dt * 14));
       boost *= Math.exp(-dt * 6);
       index += (direction * velocity * dt) / pitch;
@@ -101,112 +101,163 @@ export function carousel(fan: HTMLElement, lowData = false) {
       paint();
     }
   }
-  fan.addEventListener(
-    "scroll",
-    () => {
-      if (mobile.matches && fan.scrollLeft) fan.scrollLeft = 0;
-    },
-    { signal, passive: true },
-  );
   function stopPress() {
     clearTimeout(timer);
     if (drag) {
       stop();
       paint();
     }
-    pointer = -1;
-    drag = false;
-    held = false;
+    pointer = touchId = -1;
+    drag = held = false;
   }
+  function begin(x0: number, y0: number, time: number) {
+    keyboard = false;
+    stop();
+    originX = x = x0;
+    originY = y0;
+    samples.length = 0;
+    sample(x0, time);
+    suppress = drag = held = false;
+    clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      held = suppress = true;
+    }, 480);
+  }
+  function move(nextX: number, nextY: number, time: number) {
+    if (held) return false;
+    const dx = nextX - originX,
+      dy = nextY - originY;
+    if (!drag) {
+      if (Math.hypot(dx, dy) < 5.5) return false;
+      clearTimeout(timer);
+      if (Math.abs(dy) > Math.abs(dx)) {
+        suppress = true;
+        stopPress();
+        return false;
+      }
+      suppress = drag = true;
+    }
+    sample(nextX, time);
+    index += ((nextX - x) * dragGain) / pitch;
+    x = nextX;
+    wake();
+    return true;
+  }
+  function end(time: number, cancelled = false) {
+    const wasDragging = drag;
+    let release = 0;
+    if (wasDragging && !cancelled) {
+      direction = Math.sign(x - originX) || direction;
+      const newest = samples.at(-1),
+        oldest = samples[0];
+      if (
+        newest &&
+        oldest &&
+        newest.time - oldest.time >= 12 &&
+        time - newest.time < 170
+      ) {
+        release = Math.max(
+          -1250,
+          Math.min(
+            1250,
+            (1000 * (newest.x - oldest.x)) / (newest.time - oldest.time),
+          ),
+        );
+        release *= Math.max(0, 1 - Math.max(0, time - newest.time - 65) / 105);
+      }
+    }
+    stopPress();
+    if (wasDragging && !reduce.matches && Math.abs(release) > 12) {
+      coast = release * dragGain;
+      wake();
+    }
+  }
+  // TouchEvents keep the actual finger stream separate from pointer cancellation
+  // and only claim horizontal drags. Vertical panning and pinch zoom stay native.
+  fan.addEventListener(
+    "touchstart",
+    (e) => {
+      if (!mobile.matches) return;
+      if (e.touches.length !== 1 || touchId !== -1) {
+        stopPress();
+        return;
+      }
+      const t = e.changedTouches[0];
+      if (!t) return;
+      pointer = -1;
+      touchId = t.identifier;
+      begin(t.clientX, t.clientY, e.timeStamp);
+    },
+    { signal, passive: true },
+  );
+  fan.addEventListener(
+    "touchmove",
+    (e) => {
+      if (touchId === -1) return;
+      if (e.touches.length !== 1) {
+        stopPress();
+        return;
+      }
+      const t = e.touches[0];
+      if (t.identifier !== touchId) return;
+      if (move(t.clientX, t.clientY, e.timeStamp) && e.cancelable)
+        e.preventDefault();
+    },
+    { signal, passive: false },
+  );
+  for (const type of ["touchend", "touchcancel"] as const)
+    fan.addEventListener(
+      type,
+      (e) => {
+        if (
+          touchId !== -1 &&
+          Array.prototype.some.call(
+            e.changedTouches,
+            (t: Touch) => t.identifier === touchId,
+          )
+        )
+          end(e.timeStamp, type === "touchcancel");
+      },
+      { signal, passive: true },
+    );
   fan.addEventListener(
     "pointerdown",
     (e) => {
-      if (!mobile.matches || !e.isPrimary || e.button !== 0) return;
-      keyboard = false;
-      stop();
+      if (
+        !mobile.matches ||
+        !e.isPrimary ||
+        e.button !== 0 ||
+        (e.pointerType === "touch" && navigator.maxTouchPoints > 0) ||
+        touchId !== -1
+      )
+        return;
       pointer = e.pointerId;
-      originX = x = e.clientX;
-      originY = e.clientY;
-      samples.length = 0;
-      sample(e);
-
-      suppress = drag = held = false;
-      velocity = boost = 0;
-      timer = window.setTimeout(() => {
-        held = suppress = true;
-      }, 480);
+      begin(e.clientX, e.clientY, e.timeStamp);
+      if (e.isTrusted && typeof fan.setPointerCapture === "function") {
+        // Capture on the original link so a tap still activates that link.
+        (e.target as Element).setPointerCapture(e.pointerId);
+      }
     },
     { signal },
   );
   window.addEventListener(
     "pointermove",
     (e) => {
-      if (pointer !== e.pointerId || held) return;
-      const dx = e.clientX - originX,
-        dy = e.clientY - originY;
-      if (!drag) {
-        if (Math.hypot(dx, dy) < 5.5) return;
-        clearTimeout(timer);
-        suppress = true;
-        if (Math.abs(dy) > Math.abs(dx)) {
-          stopPress();
-          return;
-        }
-        drag = true;
-      }
-      sample(e);
-      const delta = e.clientX - x;
-      index += (delta * dragGain) / pitch;
-      wake();
-      x = e.clientX;
+      if (pointer === e.pointerId) move(e.clientX, e.clientY, e.timeStamp);
     },
     { signal, passive: true },
   );
   window.addEventListener(
     "pointerup",
     (e) => {
-      if (pointer !== e.pointerId) return;
-      const wasDragging = drag;
-      let release = 0;
-      if (wasDragging) {
-        direction = Math.sign(x - originX) || direction;
-        const newest = samples.at(-1),
-          oldest = samples[0];
-        if (
-          newest &&
-          oldest &&
-          newest.time - oldest.time >= 12 &&
-          e.timeStamp - newest.time < 170
-        ) {
-          release = Math.max(
-            -1250,
-            Math.min(
-              1250,
-              (1000 * (newest.x - oldest.x)) / (newest.time - oldest.time),
-            ),
-          );
-          release *= Math.max(
-            0,
-            1 - Math.max(0, e.timeStamp - newest.time - 65) / 105,
-          );
-        }
-      }
-      stopPress();
-      if (wasDragging && !reduce.matches && Math.abs(release) > 12) {
-        coast = release * dragGain;
-        wake();
-      }
+      if (pointer === e.pointerId) end(e.timeStamp);
     },
     { signal },
   );
   window.addEventListener(
     "pointercancel",
     (e) => {
-      if (pointer === e.pointerId) {
-        suppress = true;
-        velocity = 0;
-        stopPress();
-      }
+      if (pointer === e.pointerId) end(e.timeStamp, true);
     },
     { signal },
   );
@@ -265,6 +316,7 @@ export function carousel(fan: HTMLElement, lowData = false) {
         !visible ||
         keyboard ||
         pointer !== -1 ||
+        touchId !== -1 ||
         reduce.matches ||
         lowData
       )

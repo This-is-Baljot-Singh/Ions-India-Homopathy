@@ -47,8 +47,9 @@ export default function Path() {
       }
     ).connection;
     const section = list.closest("section")!;
+    let motion = false;
     const sync = () => {
-      const motion =
+      motion =
         !media.matches &&
         !connection?.saveData &&
         typeof svg.getAnimations === "function";
@@ -61,13 +62,52 @@ export default function Path() {
     function change() {
       if (saving !== connection?.saveData) {
         saving = connection?.saveData;
-        sync();
+        syncMotion();
       }
     }
-    sync();
-    media.addEventListener("change", sync);
+    function syncMotion() {
+      sync();
+      trackTitle();
+    }
+    media.addEventListener("change", syncMotion);
     connection?.addEventListener?.("change", change);
     let inView = !window.IntersectionObserver;
+    const desktop = matchMedia("(min-width: 960px)");
+    let frame = 0,
+      tracking = false,
+      previous = -1;
+    function positionTitle() {
+      frame = 0;
+      const { top } = section.getBoundingClientRect();
+      // Sweep during entry; the title is settled once Growth fills the viewport.
+      const progress = Math.min(
+        1,
+        Math.max(0, (0.46 - top / innerHeight) / 0.45),
+      );
+      if (progress !== previous) {
+        section.style.setProperty("--growth-shift", String(progress));
+        previous = progress;
+      }
+    }
+    function queueTitle() {
+      if (!frame) frame = requestAnimationFrame(positionTitle);
+    }
+    function trackTitle() {
+      const active = motion && inView && !document.hidden && desktop.matches;
+      if (active === tracking) return;
+      tracking = active;
+      if (active) {
+        window.addEventListener("scroll", queueTitle, { passive: true });
+        window.addEventListener("resize", queueTitle);
+        positionTitle();
+      } else {
+        window.removeEventListener("scroll", queueTitle);
+        window.removeEventListener("resize", queueTitle);
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    }
+    desktop.addEventListener("change", trackTitle);
     const visibility = () => {
       if (inView && !document.hidden) {
         section.setAttribute("data-title-started", "");
@@ -75,6 +115,7 @@ export default function Path() {
       }
       setVisible(inView && !document.hidden);
       section.toggleAttribute("data-entered", inView && !document.hidden);
+      trackTitle();
     };
     const observer = window.IntersectionObserver
       ? new IntersectionObserver(
@@ -87,11 +128,15 @@ export default function Path() {
       : null;
     observer?.observe(list);
     document.addEventListener("visibilitychange", visibility);
+    syncMotion();
     visibility();
     return () => {
+      inView = false;
+      trackTitle();
+      desktop.removeEventListener("change", trackTitle);
       observer?.disconnect();
       document.removeEventListener("visibilitychange", visibility);
-      media.removeEventListener("change", sync);
+      media.removeEventListener("change", syncMotion);
       connection?.removeEventListener?.("change", change);
     };
   }, []);

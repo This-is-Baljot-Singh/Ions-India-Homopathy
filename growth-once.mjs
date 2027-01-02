@@ -93,6 +93,28 @@ try {
     ),
     "full Growth word fits inside the stage",
   );
+  const placement = await title.evaluate((e) => {
+    const stage = e.closest(".growth-stage").getBoundingClientRect(),
+      box = e.getBoundingClientRect();
+    return {
+      top: (box.top - stage.top) / stage.height,
+      center: (box.left + box.width / 2 - stage.left) / stage.width,
+      cloudMotion: document
+        .querySelector(".clouds")
+        .getAnimations()
+        .map((a) => a.animationName),
+    };
+  });
+  assert.ok(
+    placement.top >= 0.025 &&
+      placement.top <= 0.08 &&
+      Math.abs(placement.center - 0.5) < 0.01,
+    JSON.stringify(placement),
+  );
+  assert.ok(
+    !placement.cloudMotion.includes("smoke"),
+    "no continuous full-screen raster scaling on touch devices",
+  );
   if (process.env.GROWTH_SCREENSHOT)
     await p
       .locator("#growth")

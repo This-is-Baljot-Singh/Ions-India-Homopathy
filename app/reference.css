@@ -330,10 +330,9 @@ header nav {
     -webkit-tap-highlight-color: transparent;
   }
   .hero .fan[data-loop] {
-    display: block;
     position: relative;
-    overflow-x: auto;
-    overflow-y: hidden;
+    overflow: hidden;
+    overflow: clip;
     height: calc(var(--height) + 90px);
     touch-action: pan-y pinch-zoom;
     user-select: none;
@@ -380,13 +379,15 @@ header nav {
     right: 5vw;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
+/* Keep the large raster layer static on touch and save-data devices. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .atmosphere:not([data-lite]) .clouds {
     animation:
       ignite 1.48s ease-out both,
       smoke 15s ease-in-out 1.48s infinite alternate;
   }
-
+}
+@media (prefers-reduced-motion: no-preference) {
   .hero[data-arrived] h1 b {
     animation: unmask 0.46s var(--ease) backwards;
   }
@@ -768,6 +769,11 @@ header nav {
 .ball-core {
   stroke: none;
 }
+@media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
+  .growth[data-motion] h2 {
+    translate: calc((1 - var(--growth-shift, 0)) * (49vw - 50%)) -50%;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .growth[data-motion]:not([data-title-started]) h2:not([data-title-static]) {
     opacity: 0;
@@ -776,21 +782,13 @@ header nav {
     animation: growthTitle 1.25s cubic-bezier(0.21, 0.76, 0.25, 1) both;
   }
   @keyframes growthTitle {
-    0% {
+    from {
       opacity: 0;
-      transform: translate(
-          calc(var(--growth-title-center, 49vw) - 50%),
-          var(--growth-title-rise, 0px)
-        )
-        scale(0.94);
+      transform: translateY(var(--growth-title-rise, 0px));
     }
-    28% {
+    to {
       opacity: 1;
-      transform: translateX(calc(var(--growth-title-center, 49vw) - 50%))
-        scale(1);
-    }
-    100% {
-      transform: translateX(0);
+      transform: none;
     }
   }
 }

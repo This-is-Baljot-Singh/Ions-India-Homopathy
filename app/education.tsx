@@ -327,7 +327,7 @@ export default function Education() {
                     key={j}
                     style={{
                       height: `${height}%`,
-                      animationDelay: `${(i * 3 + j) * 145}ms`,
+                      animationDelay: `${(i * 3 + j) * 170}ms`,
                     }}
                   />
                 ))}

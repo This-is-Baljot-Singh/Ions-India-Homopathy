@@ -769,7 +769,7 @@
     animation: readAcross 0.52s var(--settle) 0.1s backwards;
   }
   .social-bars[data-seen] .bar-outline {
-    animation: frameBars 4.8s linear 1.5s infinite both;
+    animation: frameBars 4.8s linear 1.85s infinite both;
     animation-play-state: paused;
   }
   .social-bars[data-seen][data-shown="true"] .bar-outline {
@@ -805,7 +805,7 @@
     }
   }
   .social-bars[data-seen] .bar-group i {
-    animation: raiseBar 0.42s var(--settle) backwards;
+    animation: raiseBar 0.52s var(--settle) backwards;
   }
   .recognition-rings[data-seen] .ring-segment {
     animation: revGauge 1.66s linear backwards;

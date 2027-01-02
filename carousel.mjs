@@ -44,7 +44,7 @@ try {
         new PointerEvent(type, {
           bubbles: true,
           pointerId: 21,
-          pointerType: "touch",
+          pointerType: "mouse",
           isPrimary: true,
           button: 0,
           clientX: x,
