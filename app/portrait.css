@@ -23,7 +23,9 @@
     position: absolute;
     z-index: 1;
     top: 7.1%;
-    width: 100%;
+    width: max-content;
+    left: 8%;
+    --growth-title-center: 42cqw;
     font:
       650 20cqw/1.12 var(--outfit),
       Arial,
@@ -50,14 +52,23 @@
     overflow: visible;
     filter: none;
   }
+  .beam-central {
+    display: none;
+    stroke: #ffdb9e;
+    stroke-width: 1.6;
+    opacity: 0.55;
+    stroke-dasharray: 0 0.28 0.44 1;
+  }
+  .trail.draw .beam-central {
+    display: block;
+  }
   .trail .beam {
     stroke: var(--gold);
     stroke-width: 3.2;
     stroke-linecap: round;
     filter: drop-shadow(0 0 3px #ffa32e);
   }
-  .spark,
-  .tip {
+  .spark {
     fill: var(--cream);
     stroke: none;
     filter: drop-shadow(0 0 4px var(--gold)) drop-shadow(0 0 10px #bd310d);

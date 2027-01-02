@@ -8,90 +8,84 @@ export function carousel(fan: HTMLElement, lowData = false) {
   let index = 0,
     pitch = 1,
     frame = 0,
-    last = 0,
-    velocity = 0,
-    direction = -1,
-    depth = 0,
-    boost = 0,
+    depthRange = 1,
     lastScroll = scrollY,
     visible = true,
-    paused = false,
     keyboard = false;
   let pointer = -1,
     originX = 0,
     originY = 0,
     x = 0,
-    time = 0,
     drag = false,
     held = false,
     timer = 0,
     suppress = false;
-  const clamp = (n: number, min: number, max: number) =>
-    Math.min(max, Math.max(min, n));
+  let direction = -1,
+    boost = 0,
+    last = 0,
+    velocity = 0;
   const wrap = (n: number) =>
     n - cards.length * Math.floor(n / cards.length + 0.5);
   function paint() {
     index = wrap(index);
     cards.forEach((el, i) => {
       const pos = wrap(i + index),
-        bend = clamp(pos, -1.65, 1.65);
-      el.style.transform = `translate3d(${pos * pitch}px,${reduce.matches ? 0 : -Math.abs(bend) * 14}px,0) rotate(${reduce.matches ? 0 : -bend * 8}deg)`;
-      el.style.zIndex = String(100 - Math.round(Math.abs(pos) * 36));
+        bend = reduce.matches ? 0 : Math.min(1.65, Math.max(-1.65, pos));
+      el.style.transform = `translate3d(${(pos * pitch).toFixed(2)}px,${(-Math.abs(bend) * 14).toFixed(2)}px,0) rotate(${(-bend * 8).toFixed(2)}deg)`;
+      const z = String(3 - Math.round(Math.abs(pos)));
+      if (el.style.zIndex !== z) el.style.zIndex = z;
     });
+  }
+  function stop() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    boost = velocity = 0;
   }
   function wake() {
     if (
       !frame &&
-      mobile.matches &&
+      (drag || boost > 0 || velocity > 0) &&
       visible &&
       !document.hidden &&
-      !keyboard &&
-      pointer === -1 &&
-      !reduce.matches &&
-      !lowData &&
-      !paused
-    )
+      mobile.matches
+    ) {
+      last = performance.now();
       frame = requestAnimationFrame(tick);
+    }
   }
   function tick(now: number) {
     frame = 0;
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
     last = now;
-    if (pointer !== -1 || keyboard || !mobile.matches || reduce.matches) return;
-    const target =
-      direction *
-      (paused ? 0 : clamp(pitch * 0.125, 22, 36) * (1 + depth * 4.5) + boost);
-    velocity += (target - velocity) * (1 - Math.exp(-dt * 5));
-    boost *= Math.exp(-dt * 4);
-    index += (velocity * dt) / pitch;
+    if (pointer === -1 && !keyboard && !reduce.matches && !lowData) {
+      velocity += (boost - velocity) * (1 - Math.exp(-dt * 14));
+      boost *= Math.exp(-dt * 6);
+      index += (direction * velocity * dt) / pitch;
+      if (velocity + boost > 1) frame = requestAnimationFrame(tick);
+      else velocity = boost = 0;
+    }
     paint();
-    wake();
-  }
-  function measureDepth() {
-    // Retain the selected speed until scroll position changes, even at rest.
-    depth = clamp(
-      scrollY / Math.max(1, fan.offsetTop + fan.offsetHeight),
-      0,
-      1,
-    );
   }
   function sync() {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    last = performance.now();
-    velocity = 0;
-    boost = 0;
     if (!mobile.matches) {
+      stop();
       fan.removeAttribute("data-loop");
       cards.forEach((el) => el.removeAttribute("style"));
       return;
     }
+    const nextPitch = cards[0].offsetWidth - 3;
+    const wasLooping = fan.hasAttribute("data-loop");
     fan.setAttribute("data-loop", "");
-    fan.scrollLeft = 0;
-    pitch = cards[0].offsetWidth - 3;
-    measureDepth();
-    paint();
-    wake();
+    depthRange = Math.max(1, fan.offsetTop + fan.offsetHeight);
+    if (!wasLooping || pitch !== nextPitch) {
+      pitch = nextPitch;
+      lastScroll = scrollY;
+      paint();
+    }
+    if (reduce.matches) {
+      stop();
+      paint();
+    }
   }
   fan.addEventListener(
     "scroll",
@@ -102,27 +96,28 @@ export function carousel(fan: HTMLElement, lowData = false) {
   );
   function stopPress() {
     clearTimeout(timer);
+    if (drag) {
+      stop();
+      paint();
+    }
     pointer = -1;
     drag = false;
     held = false;
-    last = performance.now();
-    wake();
   }
   fan.addEventListener(
     "pointerdown",
     (e) => {
       if (!mobile.matches || !e.isPrimary || e.button !== 0) return;
       keyboard = false;
+      stop();
       pointer = e.pointerId;
       originX = x = e.clientX;
       originY = e.clientY;
-      time = e.timeStamp;
+
       suppress = drag = held = false;
       velocity = boost = 0;
       timer = window.setTimeout(() => {
         held = suppress = true;
-        paused = !paused;
-        fan.toggleAttribute("data-paused", paused);
       }, 480);
     },
     { signal },
@@ -145,11 +140,8 @@ export function carousel(fan: HTMLElement, lowData = false) {
       }
       const delta = e.clientX - x;
       index += delta / pitch;
-      paint();
-      const speed = (delta * 1000) / Math.max(8, e.timeStamp - time);
-      velocity = clamp(0.55 * velocity + 0.45 * speed, -580, 580);
+      wake();
       x = e.clientX;
-      time = e.timeStamp;
     },
     { signal, passive: true },
   );
@@ -157,12 +149,7 @@ export function carousel(fan: HTMLElement, lowData = false) {
     "pointerup",
     (e) => {
       if (pointer !== e.pointerId) return;
-      if (drag) {
-        direction =
-          Math.sign(Math.abs(velocity) > 55 ? velocity : x - originX) ||
-          direction;
-        if (paused || e.timeStamp - time > 100) velocity = 0;
-      }
+      if (drag) direction = Math.sign(x - originX) || direction;
       stopPress();
     },
     { signal },
@@ -205,6 +192,7 @@ export function carousel(fan: HTMLElement, lowData = false) {
         el.matches(":focus-visible") &&
         cards.includes(el)
       ) {
+        stop();
         keyboard = true;
         index = -cards.indexOf(el);
         paint();
@@ -224,7 +212,7 @@ export function carousel(fan: HTMLElement, lowData = false) {
     "scroll",
     () => {
       if (!mobile.matches) return;
-      measureDepth();
+
       const delta = Math.abs(scrollY - lastScroll);
       lastScroll = scrollY;
       if (
@@ -236,16 +224,16 @@ export function carousel(fan: HTMLElement, lowData = false) {
         lowData
       )
         return;
-      if (paused) return;
-      boost = Math.min(240, boost + delta * 0.75);
+      if (!delta) return;
+      const depth = Math.min(1, Math.max(0, scrollY / depthRange));
+      boost = Math.min(620, boost + delta * (1.6 + depth * 3));
       wake();
     },
     { signal, passive: true },
   );
   function visibility() {
     if (document.hidden || !visible) {
-      cancelAnimationFrame(frame);
-      frame = 0;
+      stop();
       boost = velocity = 0;
       stopPress();
     } else {
@@ -261,11 +249,16 @@ export function carousel(fan: HTMLElement, lowData = false) {
     : null;
   observer?.observe(fan);
   document.addEventListener("visibilitychange", visibility, { signal });
+  const sizeObserver =
+    typeof ResizeObserver === "function" ? new ResizeObserver(sync) : null;
+  sizeObserver?.observe(fan);
   window.addEventListener("resize", sync, { signal });
   reduce.addEventListener("change", sync, { signal });
   mobile.addEventListener("change", sync, { signal });
   sync();
   return () => {
+    sizeObserver?.disconnect();
+    stop();
     controller.abort();
     clearTimeout(timer);
     cancelAnimationFrame(frame);

@@ -20,7 +20,6 @@ import {
   Smile,
   BicepsFlexed,
   ChevronDown,
-  ArrowUpRight,
   ArrowUp,
   Plus,
 } from "lucide-react";
@@ -163,7 +162,9 @@ function Mosaic() {
       <div className="cell">
         <Plus strokeWidth={1.2} />
       </div>
-      <div className="cell type">Aa</div>
+      <div className="cell type">
+        <span>Aa</span>
+      </div>
       <div className="cell">
         <i className="ring" />
       </div>
@@ -176,9 +177,11 @@ function Mosaic() {
       </div>
       <div className="cell amber" />
       <div className="cell caption">
-        Ions India
-        <br />
-        Homeopathy
+        <span>
+          Ions India
+          <br />
+          Homeopathy
+        </span>
       </div>
     </div>
   );
@@ -223,15 +226,24 @@ function Lungs() {
     </svg>
   );
 }
+function Count({ to }: { to: number }) {
+  return (
+    <b aria-hidden="true" data-value={String(to).padStart(2, "0")}>
+      {Array.from({ length: to + 1 }, (_, i) => (
+        <i key={i} className="digit" style={{ animationDelay: `${i * 152}ms` }}>
+          {String(i).padStart(2, "0")}
+        </i>
+      ))}
+    </b>
+  );
+}
 export default function Education() {
   return (
     <>
       <section className="chapter" id="topics" aria-labelledby="disease-title">
         <div className="copy">
           <div className="eyebrow">
-            <b data-value="01" aria-hidden="true">
-              01
-            </b>
+            <Count to={1} />
             <span>Health topics</span>
           </div>
           <h2 id="disease-title">Understand your disease</h2>
@@ -271,9 +283,7 @@ export default function Education() {
       >
         <div className="copy">
           <div className="eyebrow">
-            <b data-value="02" aria-hidden="true">
-              02
-            </b>
+            <Count to={2} />
             <span>The practice</span>
           </div>
           <h2 id="intro-title">What is homeopathy?</h2>
@@ -285,19 +295,121 @@ export default function Education() {
           <p>
             Do not delay medical care or stop prescribed treatment to try it.
           </p>
-          <a
-            className="source"
-            href="https://www.nccih.nih.gov/health/homeopathy"
-            rel="noreferrer"
-          >
-            Read the evidence from NCCIH <ArrowUpRight size={17} />
-          </a>
         </div>
         <Burst />
         <a className="toplink" href="#home">
           Back to top <ArrowUp size={16} />
         </a>
       </section>
+      <section className="chapter" id="connect" aria-labelledby="connect-title">
+        <div className="copy">
+          <div className="eyebrow">
+            <Count to={3} />
+            <span>Social channels</span>
+          </div>
+          <h2 id="connect-title">Connect with us</h2>
+          <p>
+            Find educational videos on YouTube and follow Ions India Homeopathy
+            on Facebook and Instagram for practice news and updates.
+          </p>
+        </div>
+        <div className="panel graph-panel social-bars" aria-hidden="true">
+          {(
+            [
+              ["Facebook", [65, 91, 48]],
+              ["Instagram", [84, 94, 81]],
+              ["YouTube", [54, 86, 62]],
+            ] as const
+          ).map(([name, shape], i) => (
+            <div className="bar-column" key={name}>
+              <span>{name}</span>
+              <div className="bar-group">
+                {shape.map((height, j) => (
+                  <i
+                    key={j}
+                    style={{
+                      height: `${height}%`,
+                      animationDelay: `${(i * 3 + j) * 145}ms`,
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+      <section
+        className="chapter"
+        id="recognition"
+        aria-labelledby="recognition-title"
+      >
+        <div className="copy">
+          <div className="eyebrow">
+            <Count to={4} />
+            <span>Recognition</span>
+          </div>
+          <h2 id="recognition-title">Wall of Fame</h2>
+          <p>
+            Explore the work beyond the clinic: awards and recognition,
+            educational lectures, professional events, and charitable
+            initiatives.
+          </p>
+        </div>
+        <RecognitionTrack />
+      </section>
     </>
+  );
+}
+
+// The distances are visual design choices, not measures of achievement.
+const lanes = [
+  { label: "Awards", radius: 166, sweep: 284 },
+  { label: "Lectures", radius: 140, sweep: 241 },
+  { label: "Events", radius: 114, sweep: 268 },
+  { label: "Charity", radius: 88, sweep: 207 },
+] as const;
+function RecognitionTrack() {
+  const cx = 254,
+    cy = 216;
+  return (
+    <div className="panel graph-panel recognition-rings" aria-hidden="true">
+      <svg viewBox="0 0 500 500" fill="none">
+        {lanes.map(({ radius }) => (
+          <circle
+            key={radius}
+            className="ring-guide"
+            cx={cx}
+            cy={cy}
+            r={radius}
+          />
+        ))}
+        <path className="ring-grid" d="M72 216H212" />
+        {lanes.map(({ label, radius, sweep }) => {
+          const start = cx - radius,
+            theta = ((180 - sweep) * Math.PI) / 180;
+          const endX = cx + radius * Math.cos(theta),
+            endY = cy + radius * Math.sin(theta);
+          return (
+            <g className="ring-lane" key={label}>
+              <path
+                className="ring-segment"
+                d={`M${start} ${cy} A${radius} ${radius} 0 ${sweep > 180 ? 1 : 0} 0 ${endX.toFixed(2)} ${endY.toFixed(2)}`}
+                pathLength="1"
+              />
+              <circle className="ring-start" cx={start} cy={cy} r="3" />
+              <text
+                className="ring-label"
+                transform={`translate(${start} ${cy - 15}) rotate(-90)`}
+                textAnchor="start"
+                dominantBaseline="central"
+              >
+                {label}
+              </text>
+            </g>
+          );
+        })}
+        <path className="ring-rule" d="M36 431H464" pathLength="1" />
+      </svg>
+    </div>
   );
 }

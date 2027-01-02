@@ -19,6 +19,7 @@ export default function Page() {
         <div className="clouds" />
         <div className="light" />
       </div>
+      <span className="pointer" aria-hidden="true" />
       <Header />
       <main id="home">
         <section className="hero">

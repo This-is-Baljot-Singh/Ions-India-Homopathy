@@ -1,10 +1,32 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import GrowthSphere from "./growth-sphere";
 
 // The portrait track shares the reference clip's 576 x 1024 coordinate space.
 const d =
   "M248 46 C386 2 553 42 560 153 C569 323 296 173 126 244 A54 54 0 0 0 126 352 C211 392 349 340 450 389 A54 54 0 0 1 450 497 C378 538 230 483 126 535 A54 54 0 0 0 126 643 C208 681 367 636 450 681 A54 54 0 0 1 450 789 C355 830 234 775 126 827 A54 54 0 0 0 126 935 C222 978 343 903 472 970 Q534 1009 576 1006";
 const spark = "M0 -22 Q1 -2 20 0 Q1 2 0 22 Q-1 2 -20 0 Q-1 -2 0 -22";
+// The glint runs on a quiet backing stroke, independently of the brighter sweep.
+function paintLight(
+  marker: SVGGElement,
+  path: SVGPathElement,
+  length: number,
+  elapsed: number,
+  duration: number,
+  from = 0,
+  to = 1,
+) {
+  if (elapsed <= 0 || elapsed >= duration) {
+    if (marker.style.opacity !== "0") marker.style.opacity = "0";
+    return;
+  }
+  const fraction = from + ((to - from) * elapsed) / duration;
+  const point = path.getPointAtLength(length * fraction);
+  marker.setAttribute("transform", `translate(${point.x} ${point.y})`);
+  marker.style.opacity = String(
+    Math.min(0.82, elapsed / 420, (duration - elapsed) / 600),
+  );
+}
 export default function Path() {
   const ref = useRef<SVGSVGElement>(null);
 
@@ -29,6 +51,8 @@ export default function Path() {
         !media.matches &&
         !connection?.saveData &&
         typeof svg.getAnimations === "function";
+      if (!motion)
+        section.querySelector("h2")?.setAttribute("data-title-static", "");
       setEnabled(motion);
       section.toggleAttribute("data-motion", motion);
     };
@@ -44,7 +68,10 @@ export default function Path() {
     connection?.addEventListener?.("change", change);
     let inView = !window.IntersectionObserver;
     const visibility = () => {
-      if (inView && !document.hidden) setStarted(true);
+      if (inView && !document.hidden) {
+        section.setAttribute("data-title-started", "");
+        setStarted(true);
+      }
       setVisible(inView && !document.hidden);
       section.toggleAttribute("data-entered", inView && !document.hidden);
     };
@@ -83,11 +110,30 @@ export default function Path() {
     }
     function start() {
       cancelAnimationFrame(id);
-      if (!enabled || !compact.matches) {
+      if (!enabled || !visible) {
         clear();
         return;
       }
-      if (!visible) return;
+      if (!compact.matches) {
+        clear();
+        const wave = svg.closest("section")!.querySelector(".wave")!;
+        const ball = wave.querySelector<SVGGElement>(".wave-ball")!;
+        const arcs = Array.from(wave.querySelectorAll<SVGPathElement>(".arc"));
+        const animation = arcs[0]?.getAnimations()[0];
+        if (!animation) {
+          if (retries++ < 5) id = requestAnimationFrame(start);
+          return;
+        }
+        const centerArc = wave.querySelector<SVGPathElement>(".arc-central")!;
+        const length = centerArc.getTotalLength();
+        function followWave() {
+          const travel = (Number(animation.currentTime) % 9300) - 1200;
+          paintLight(ball, centerArc, length, travel, 7200);
+          id = requestAnimationFrame(followWave);
+        }
+        id = requestAnimationFrame(followWave);
+        return;
+      }
       const animation = line.getAnimations()[0];
       if (!animation) {
         if (retries++ < 5) {
@@ -100,11 +146,9 @@ export default function Path() {
       }
       // Each 12s cycle contains two passes, staggered by six seconds.
       const length = line.getTotalLength();
-      let lastPoint = -1,
-        revealed = false;
+      let revealed = false;
       function tick() {
         const elapsed = Number(animation.currentTime) || 0;
-        const phase = elapsed % 6000;
         // Once the five milestones are visible, never reset them on another pass.
         const cueTime = (elapsed * 10500) / 5200;
         if (!revealed) {
@@ -116,13 +160,8 @@ export default function Path() {
           }
           if (elapsed > 5200) revealed = true;
         }
-        const distance = Math.min(length, (phase / 5200) * length);
-        if (distance !== lastPoint) {
-          const pos = line.getPointAtLength(distance);
-          tip.setAttribute("transform", `translate(${pos.x} ${pos.y})`);
-          tip.style.opacity = distance >= length ? "0" : "1";
-          lastPoint = distance;
-        }
+        const travel = (elapsed % 12000) - 2600;
+        paintLight(tip, line, length, travel, 7500, 0.28, 0.72);
         id = requestAnimationFrame(tick);
       }
       id = requestAnimationFrame(tick);
@@ -140,10 +179,11 @@ export default function Path() {
       className={`trail ${enabled ? (started ? "draw" : "pending") : ""} ${visible ? "" : "idle"}`}
     >
       <svg ref={ref} viewBox="0 0 576 1024">
+        <path className="beam-central" d={d} pathLength="1" />
         <path className="beam" d={d} pathLength="1" />
         <path className="beam next" d={d} pathLength="1" />
         <g className="tip">
-          <path d={spark} />
+          <GrowthSphere id="portrait-sphere" radius={3.4} />
         </g>
         {[
           [373, 29],

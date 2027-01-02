@@ -183,10 +183,11 @@ header nav {
   border: 1px solid #ffce9180;
   opacity: 0;
   pointer-events: none;
-  transition:
-    transform 0.19s ease-out,
-    opacity 0.2s;
-  z-index: 8;
+  transition: opacity 0.14s;
+  box-shadow:
+    inset 0 0 4px #ffbc6540,
+    0 0 7px #ffb65a4d;
+  z-index: 150;
 }
 .signature,
 .scroll {
@@ -378,9 +379,6 @@ header nav {
   .scroll {
     right: 5vw;
   }
-  .pointer {
-    display: none;
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .atmosphere:not([data-lite]) .clouds {
@@ -515,11 +513,19 @@ header nav {
     fill: #fff4cf;
     filter: drop-shadow(0 0 4px #ffa341);
   }
+  .wave-trace {
+    stroke: #ffe2b1;
+    stroke-width: 1.2;
+    opacity: 0.39;
+  }
+  .wave-trace.arc-central {
+    opacity: 0.65;
+  }
   .arc {
     stroke: #ffe4ae;
     stroke-width: 2.5;
     stroke-linecap: round;
-    filter: drop-shadow(0 0 5px #ff9d42);
+    filter: drop-shadow(0 0 3px #ff9d42c9);
   }
   .growth ol li:nth-child(n) {
     position: absolute;
@@ -596,25 +602,24 @@ header nav {
   @media (prefers-reduced-motion: no-preference) {
     .growth[data-motion][data-entered] .arc {
       stroke-dasharray: 1 1;
-      animation: drawArc 3.2s ease-in-out infinite both;
+      animation: drawArc 3.2s linear infinite both;
     }
     .wave g:nth-of-type(2) {
-      --lag: 0.1s;
+      --lag: 0.24s;
     }
     .wave g:nth-of-type(3) {
-      --lag: 0.18s;
+      --lag: 0.48s;
     }
     .wave g:nth-of-type(4) {
-      --lag: 0.25s;
+      --lag: 0.72s;
     }
     .wave g:nth-of-type(5) {
-      --lag: 0.32s;
+      --lag: 0.96s;
     }
     .growth[data-motion][data-entered] .wave .arc {
       animation-delay: var(--lag, 0s);
     }
-    .growth[data-motion][data-entered] ol li,
-    .growth[data-motion][data-entered] h2 {
+    .growth[data-motion][data-entered] ol li {
       animation: ascend 0.62s ease-out backwards;
     }
     .growth[data-motion][data-entered] ol li {
@@ -632,7 +637,7 @@ header nav {
   0% {
     stroke-dashoffset: 1;
   }
-  22%,
+  7.5%,
   64% {
     stroke-dashoffset: 0;
   }
@@ -665,9 +670,6 @@ header nav {
   .fan a:is(:hover, :focus-visible) .face {
     transition: none;
     transform: none;
-  }
-  .pointer {
-    display: none;
   }
 }
 @media (min-width: 768px) {
@@ -751,5 +753,41 @@ header nav {
   .evidence {
     content-visibility: auto;
     contain-intrinsic-block-size: auto 710px;
+  }
+}
+.wave-ball,
+.growth:not([data-entered]) .wave-ball,
+.growth:not([data-motion]) .wave-ball {
+  opacity: 0;
+}
+.growth:not([data-entered]) .wave-ball,
+.growth:not([data-motion]) .wave-ball {
+  visibility: hidden;
+}
+.ball-halo,
+.ball-core {
+  stroke: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .growth[data-motion]:not([data-title-started]) h2:not([data-title-static]) {
+    opacity: 0;
+  }
+  .growth[data-motion][data-title-started] h2:not([data-title-static]) {
+    animation: growthTitle 1.25s cubic-bezier(0.21, 0.76, 0.25, 1) both;
+  }
+  @keyframes growthTitle {
+    0% {
+      opacity: 0;
+      transform: translateX(calc(var(--growth-title-center, 49vw) - 50%))
+        scale(0.94);
+    }
+    28% {
+      opacity: 1;
+      transform: translateX(calc(var(--growth-title-center, 49vw) - 50%))
+        scale(1);
+    }
+    100% {
+      transform: translateX(0);
+    }
   }
 }

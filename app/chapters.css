@@ -1,4 +1,4 @@
-/* Two chapter spreads, isolated from hero and Growth styles. */
+/* Chapter spreads, isolated from hero and Growth styles. */
 .chapter {
   position: relative;
   display: grid;
@@ -182,6 +182,7 @@
     inset 0 1px #ffe0ba13;
 }
 .mosaic {
+  overflow: clip;
   padding: 5%;
   display: grid;
   grid-template: repeat(3, 1fr) / repeat(3, 1fr);
@@ -319,12 +320,31 @@
     align-self: start;
   }
 }
+.eyebrow b {
+  display: inline-grid;
+  vertical-align: top;
+  width: fit-content;
+  font-variant-numeric: tabular-nums;
+}
+.eyebrow > span {
+  display: block;
+  width: fit-content;
+}
+.digit {
+  grid-area: 1/1;
+  opacity: 0;
+  font-style: normal;
+  justify-self: start;
+}
+.digit:last-child {
+  opacity: 1;
+}
 @media (prefers-reduced-motion: no-preference) {
   .chapter [data-wait]:not(:focus-within) {
     opacity: 0;
   }
   .chapter [data-seen]:not(.panel):not(.eyebrow):not(.quick) {
-    animation: chapterRise 0.56s var(--settle) var(--lag, 0ms) backwards;
+    animation: readAcross 0.56s var(--settle) var(--lag, 0ms) backwards;
   }
   .chapter [data-seen]:is(h2) {
     --lag: 110ms;
@@ -336,16 +356,22 @@
     --lag: 210ms;
   }
   .chapter .eyebrow[data-seen] span {
-    animation: chapterRise 0.52s var(--settle) 0.08s backwards;
+    animation: readAcross 0.52s var(--settle) 0.08s backwards;
   }
-  .eyebrow b.rolling {
-    animation: roll 0.24s var(--settle) both;
+  .eyebrow[data-seen] .digit {
+    animation: blendStep 304ms linear both;
+  }
+  .eyebrow[data-seen] .digit:first-child {
+    animation-name: blendZero;
+  }
+  .eyebrow[data-seen] .digit:last-child {
+    animation: blendFinal 152ms linear both;
   }
   .eyebrow b {
     font-variant-numeric: tabular-nums;
   }
   .quick[data-seen] a {
-    animation: chapterRise 0.52s var(--settle) 0.14s backwards;
+    animation: readAcross 0.52s var(--settle) 0.14s backwards;
   }
   .quick[data-seen] a:nth-child(2) {
     animation-delay: 0.22s;
@@ -360,11 +386,11 @@
     animation: chapterRise 0.65s var(--settle) backwards;
   }
   .mosaic[data-seen] .cell {
-    animation: assemble 0.65s var(--settle) backwards;
-    animation-delay: calc(var(--step) * 55ms);
+    animation: assemble 0.67s cubic-bezier(0.24, 0.73, 0.35, 1) backwards;
+    animation-delay: calc(var(--step) * 42ms);
   }
   .mosaic[data-seen] .cell > :is(i, svg) {
-    animation: form 0.55s var(--settle) calc(var(--step) * 55ms + 165ms)
+    animation: form 0.55s var(--settle) calc(var(--step) * 42ms + 165ms)
       backwards;
   }
   .source svg,
@@ -377,15 +403,64 @@
   .toplink:is(:hover, :focus-visible) svg {
     transform: translateY(-4px);
   }
-  @keyframes roll {
+  @keyframes blendStep {
+    0% {
+      opacity: 0;
+      transform: translateY(0.09em);
+    }
+    50% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-0.09em);
+    }
+  }
+  @keyframes blendZero {
+    0% {
+      opacity: 0.2;
+      transform: translateY(0.06em);
+    }
+    32%,
+    50% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-0.09em);
+    }
+  }
+  @keyframes blendFinal {
     from {
-      transform: translateY(0.26em);
-      opacity: 0.15;
+      opacity: 0;
+      transform: translateY(0.09em);
     }
     to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes readAcross {
+    from {
+      clip-path: inset(-16% 104% -16% -4%);
+      transform: translateX(-10px);
+      opacity: 0.25;
+    }
+    to {
+      clip-path: inset(-10% -4% -10% -4%);
       transform: none;
       opacity: 1;
     }
+  }
+  .chapter [data-seen]:focus-visible,
+  .tiles details:focus-within {
+    animation: none !important;
+  }
+  .mosaic[data-seen] .cell span {
+    animation: readAcross 0.45s var(--settle) calc(var(--step) * 42ms + 0.26s)
+      backwards;
   }
   @keyframes form {
     from {
@@ -395,30 +470,48 @@
     }
   }
   .cell:nth-child(1) {
+    --from: -65%, -64%;
+    --spin: -9deg;
     --step: 0;
   }
   .cell:nth-child(2) {
+    --from: 9%, -88%;
+    --spin: 8deg;
     --step: 4;
   }
   .cell:nth-child(3) {
+    --from: 76%, -55%;
+    --spin: -9deg;
     --step: 7;
   }
   .cell:nth-child(4) {
+    --from: -90%, 12%;
+    --spin: 8deg;
     --step: 1;
   }
   .cell:nth-child(5) {
+    --from: 0%, 65%;
+    --spin: -9deg;
     --step: 5;
   }
   .cell:nth-child(6) {
+    --from: 86%, -13%;
+    --spin: 8deg;
     --step: 8;
   }
   .cell:nth-child(7) {
+    --from: -58%, 74%;
+    --spin: -9deg;
     --step: 2;
   }
   .cell:nth-child(8) {
+    --from: 12%, 92%;
+    --spin: 8deg;
     --step: 3;
   }
   .cell:nth-child(9) {
+    --from: 74%, 65%;
+    --spin: -9deg;
     --step: 6;
   }
   .cell :is(i, svg),
@@ -442,10 +535,10 @@
     animation: breathe 4s ease-in-out infinite alternate;
   }
   .engraving[data-seen] span {
-    animation: illuminate 0.65s var(--settle) 0.12s backwards;
+    animation: readAcross 0.65s var(--settle) 0.12s backwards;
   }
   .tiles details[data-seen][open] p {
-    animation: chapterRise 0.28s var(--settle);
+    animation: readAcross 0.28s var(--settle);
   }
   @keyframes chapterRise {
     from {
@@ -454,15 +547,21 @@
     }
   }
   @keyframes assemble {
-    from {
+    0% {
       opacity: 0;
-      transform: translateY(30%) scale(0.82) rotate(-5deg);
+      transform: translate(var(--from)) scale(0.72) rotate(var(--spin));
     }
-  }
-  @keyframes illuminate {
-    from {
-      opacity: 0;
-      transform: scale(0.82);
+    45% {
+      opacity: 1;
+    }
+    62% {
+      transform: translate(0, -6%) scale(1.035) rotate(-1deg);
+    }
+    81% {
+      transform: translate(0, 2%) scale(0.986);
+    }
+    100% {
+      transform: translate(0, 0) scale(1);
     }
   }
   @keyframes radiate {
@@ -481,6 +580,161 @@
     to {
       opacity: 1;
       transform: scale(1.02);
+    }
+  }
+}
+
+.graph-panel {
+  --graph-light: #fff0bc;
+  --graph-gold: #ffd17a;
+  --graph-amber: #ff9c4a;
+  --graph-copper: #e47738;
+  --graph-rule: #ffd2a140;
+  background:
+    radial-gradient(ellipse at 26% 10%, #a9331955, transparent 79%),
+    radial-gradient(ellipse at 72% 100%, #9c2b1173, transparent 75%),
+    linear-gradient(138deg, #53140ddd, #280705e8);
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px #ffdfb151,
+    inset 0 0 42px #1c0206ad,
+    0 22px 52px #21020481,
+    0 4px 11px #25030077;
+}
+.social-bars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.social-bars {
+  gap: clamp(4px, 1.3cqw, 9px);
+  padding: 4.2%;
+}
+.bar-column {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  padding: 10% 8% 14%;
+  border: 1px solid #ffca8722;
+  border-radius: 7px;
+  background: linear-gradient(155deg, #b649202f, #5d180d50);
+  box-shadow:
+    inset 0 1px #ffe2ad16,
+    0 4px 10px #24030538;
+}
+.bar-column span {
+  color: var(--cream);
+  font-size: clamp(0.67rem, 3.1cqw, 1.12rem);
+  font-weight: 600;
+}
+.bar-group {
+  display: flex;
+  align-items: end;
+  gap: 6%;
+  margin-top: auto;
+  height: 74%;
+  border-bottom: 1px solid #ffcc8b4f;
+}
+.bar-group i {
+  flex: 1;
+  min-width: 0;
+  transform-origin: bottom;
+  border-radius: 100vw 100vw 1px 1px;
+  background: linear-gradient(
+    90deg,
+    #e58939,
+    #ffbc60 29%,
+    #ffd886 72%,
+    #ffc368
+  );
+  box-shadow:
+    inset 0 1px #fff0b3cc,
+    1px 2px 3px #49110982,
+    0 0 7px #ffaf4b40;
+}
+.recognition-rings svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ring-guide {
+  stroke: var(--graph-rule);
+  stroke-width: 1.15;
+  stroke-dasharray: 1.5 4;
+}
+.ring-grid,
+.ring-rule {
+  stroke: var(--graph-rule);
+  stroke-width: 1;
+}
+.ring-lane {
+  --lane: #ffd17a;
+}
+.ring-lane:nth-of-type(2) {
+  --lane: #ffae66;
+}
+.ring-lane:nth-of-type(3) {
+  --lane: #f18a4e;
+}
+.ring-lane:nth-of-type(4) {
+  --lane: #e17a49;
+}
+.ring-segment {
+  stroke: var(--lane);
+  stroke-width: 10.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 0 #6d240f) drop-shadow(1px 2px 2px #2f070b95);
+}
+.ring-start {
+  fill: var(--lane);
+  stroke: #ffedc4;
+  stroke-width: 0.9;
+}
+.ring-label {
+  fill: var(--graph-light);
+  font-size: 19px;
+  font-weight: 550;
+  paint-order: stroke;
+  stroke: #3b0b06;
+  stroke-width: 2.4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .social-bars[data-seen] .bar-column span {
+    animation: readAcross 0.52s var(--settle) 0.1s backwards;
+  }
+  .social-bars[data-seen] .bar-group i {
+    animation: raiseBar 0.42s var(--settle) backwards;
+  }
+  .recognition-rings[data-seen] .ring-segment,
+  .recognition-rings[data-seen] .ring-rule {
+    animation: traceRing 1s cubic-bezier(0.3, 0.68, 0.38, 1) backwards;
+  }
+  .recognition-rings[data-seen] .ring-start,
+  .recognition-rings[data-seen] .ring-label {
+    animation: graphFade 0.42s var(--settle) backwards;
+  }
+  .chapter [data-still],
+  .chapter [data-still] * {
+    animation: none !important;
+  }
+  @keyframes raiseBar {
+    from {
+      transform: scaleY(0);
+      opacity: 0;
+    }
+  }
+  @keyframes traceRing {
+    from {
+      stroke-dasharray: 1 1;
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dasharray: 1 1;
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes graphFade {
+    from {
+      opacity: 0;
     }
   }
 }

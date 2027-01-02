@@ -81,7 +81,10 @@ if (mode === "bench") {
           return [s.filter, s.opacity, s.animationName];
         });
       console.log(engine.name(), "offscreen", await style());
-      assert.deepEqual(await style(), ["none", "1", "none"]);
+      assert.deepEqual(
+        await style(),
+        mode === "before" ? ["none", "1", "none"] : ["none", "0", "none"],
+      );
       for (const [width, height] of [
         [390, 844],
         [844, 390],
@@ -98,7 +101,11 @@ if (mode === "bench") {
           );
         await p.waitForTimeout(350);
         if (width < 960) {
-          assert.deepEqual(await style(), ["none", "1", "none"]);
+          assert.equal(
+            (await style())[0],
+            "none",
+            "Growth heading stays sharp during entrance",
+          );
           const line = p.locator(".beam").first();
           // The animation is created on intersection, not when its path mounts.
           await p.waitForSelector(".trail.draw:not(.idle)", {
@@ -140,7 +147,12 @@ if (mode === "bench") {
               console.log("Timeout", await stats(), errors);
               throw error;
             }
-            assert.deepEqual(await style(), ["none", "1", "none"]);
+            assert.deepEqual(
+              await style(),
+              mode === "before"
+                ? ["none", "1", "none"]
+                : ["none", "1", "growthTitle"],
+            );
             await p.screenshot({
               path: `../ions-review/${engine.name()}-growth.png`,
             });

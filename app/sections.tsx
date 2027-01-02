@@ -1,6 +1,7 @@
 import Education from "./education";
 import { Globe, CalendarDays, Cross } from "lucide-react";
 import Path from "./growth";
+import GrowthSphere from "./growth-sphere";
 function Clinician() {
   return (
     <svg
@@ -63,6 +64,10 @@ function Wave() {
               ry={[153, 217, 366, 217, 153][i]}
               className="guide"
             />
+            <path
+              className={`wave-trace${i === 2 ? " arc-central" : ""}`}
+              d={arc}
+            />
             <path className="arc" d={arc} pathLength="1" />
           </g>
         );
@@ -70,6 +75,9 @@ function Wave() {
       {cuts.map((x) => (
         <circle key={x} cx={x} cy="300" r="3" />
       ))}
+      <g className="wave-ball">
+        <GrowthSphere id="wave-sphere" radius={2.65} />
+      </g>
     </svg>
   );
 }

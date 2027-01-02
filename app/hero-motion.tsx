@@ -44,18 +44,21 @@ export default function HeroMotion() {
     window.addEventListener("scroll", onPageScroll, { passive: true });
     window.addEventListener("resize", onPageScroll);
     reduced.addEventListener("change", onPageScroll);
-    const halo = hero.querySelector<HTMLElement>(".pointer")!;
+    const halo = document.querySelector<HTMLElement>(".pointer")!;
     let frame = 0;
     function track(e: PointerEvent) {
-      if (!fine.matches || lowData || e.pointerType !== "mouse") return;
+      if (e.pointerType !== "mouse") {
+        if (e.pointerType === "touch") reset();
+        return;
+      }
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         halo.style.transform = `translate3d(${e.clientX - 16}px,${e.clientY - 16}px,0)`;
-        halo.style.opacity = (e.target as Element)?.closest?.(".hero,.panel")
-          ? "1"
-          : "0";
-        light.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0) translate(-50%,-50%)`;
-        light.style.opacity = "1";
+        halo.style.opacity = "1";
+        if (fine.matches && !lowData) {
+          light.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0) translate(-50%,-50%)`;
+          light.style.opacity = "1";
+        }
       });
     }
     function reset() {
@@ -65,7 +68,11 @@ export default function HeroMotion() {
     }
     document.addEventListener("pointermove", track);
     document.documentElement.addEventListener("pointerleave", reset);
-    fine.addEventListener("change", reset);
+    function resetLight() {
+      light.style.opacity = "0";
+    }
+    fine.addEventListener("change", resetLight);
+    window.addEventListener("blur", reset);
     return () => {
       cleanupEntrances();
       dispose();
@@ -76,8 +83,9 @@ export default function HeroMotion() {
       reduced.removeEventListener("change", onPageScroll);
       document.removeEventListener("pointermove", track);
       document.documentElement.removeEventListener("pointerleave", reset);
-      fine.removeEventListener("change", reset);
+      fine.removeEventListener("change", resetLight);
+      window.removeEventListener("blur", reset);
     };
   }, []);
-  return <span className="pointer" aria-hidden="true" ref={control} />;
+  return <span hidden ref={control} />;
 }

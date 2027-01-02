@@ -40,7 +40,7 @@ for (const channel of ["chrome", "msedge"]) {
           .evaluate((el) => [
             getComputedStyle(el).display,
             el.querySelectorAll(".arc").length,
-            el.querySelectorAll("circle").length,
+            el.querySelectorAll(":scope > circle").length,
           ]);
         assert.deepEqual(wave, ["block", 5, 6]);
         assert.equal(

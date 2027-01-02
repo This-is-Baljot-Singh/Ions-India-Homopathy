@@ -4,6 +4,9 @@ export function watchEntrances() {
   const motion = matchMedia(
     "(prefers-reduced-motion: reduce), (prefers-reduced-data: reduce)",
   );
+  const saveData = (
+    navigator as Navigator & { connection?: { saveData?: boolean } }
+  ).connection?.saveData;
   const hero = document.querySelector<HTMLElement>(".hero")!;
   const heroObserver = new IntersectionObserver(([entry]) => {
     if (entry.isIntersecting) {
@@ -13,38 +16,13 @@ export function watchEntrances() {
   });
   heroObserver.observe(hero);
   const selector =
-    ".chapter .eyebrow,.chapter h2,.chapter .quick,.chapter .more>summary,.chapter .copy>p,.chapter .source,.chapter .panel,.chapter .toplink,.tiles details";
+    ".chapter .eyebrow,.chapter h2,.chapter .quick,.chapter .more>summary,.chapter .copy>p,.chapter .source,.chapter .panel,.chapter .toplink,.chapter [data-reveal],.tiles details";
   const targets = Array.from(document.querySelectorAll<HTMLElement>(selector));
-  const timers = new Map<HTMLElement, number>();
-  function finish(n: HTMLElement) {
-    clearTimeout(timers.get(n));
-    timers.delete(n);
-    n.textContent = n.dataset.value!;
-    n.classList.remove("rolling");
-  }
-  function count(n: HTMLElement) {
-    const goal = Number(n.dataset.value);
-    let value = 0;
-    function next() {
-      n.textContent = String(value).padStart(2, "0");
-      n.classList.remove("rolling");
-      void n.offsetWidth;
-      n.classList.add("rolling");
-      if (value === goal) {
-        timers.delete(n);
-        return;
-      }
-      value++;
-      timers.set(n, window.setTimeout(next, goal === 1 ? 390 : 255));
-    }
-    next();
-  }
   function show(el: HTMLElement) {
     if (el.hasAttribute("data-seen")) return;
+    el.toggleAttribute("data-still", Boolean(saveData || motion.matches));
     el.setAttribute("data-seen", "");
     el.removeAttribute("data-wait");
-    const number = el.querySelector<HTMLElement>("b[data-value]");
-    if (number && !motion.matches) count(number);
     if (el.matches(".tiles details")) observer.unobserve(el);
   }
   const observer = new IntersectionObserver(
@@ -64,7 +42,7 @@ export function watchEntrances() {
     { rootMargin: "0px 0px -4% 0px", threshold: [0, 0.01] },
   );
   for (const el of targets) {
-    if (!motion.matches) el.setAttribute("data-wait", "");
+    if (!motion.matches && !saveData) el.setAttribute("data-wait", "");
     observer.observe(el);
   }
   function focus(e: FocusEvent) {
@@ -73,7 +51,6 @@ export function watchEntrances() {
   }
   function settle() {
     if (motion.matches) {
-      for (const n of timers.keys()) finish(n);
       for (const el of targets) show(el);
     }
   }
@@ -84,11 +61,12 @@ export function watchEntrances() {
     observer.disconnect();
     motion.removeEventListener("change", settle);
     document.removeEventListener("focusin", focus);
-    for (const n of timers.keys()) finish(n);
+
     for (const el of targets) {
       el.removeAttribute("data-wait");
       el.removeAttribute("data-seen");
       el.removeAttribute("data-shown");
+      el.removeAttribute("data-still");
     }
   };
 }

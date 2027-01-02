@@ -35,16 +35,11 @@ try {
       (performance.now() - t)
     );
   };
+  assert.ok(Math.abs(await drift(480)) < 0.1, "stationary on load");
   const speeds = [];
-  for (const top of [0, 140, 310, 0]) speeds.push(await cruise(top));
-  console.log("Settled speeds at 0/140/310/0px:", speeds.map(Math.round));
-  assert.ok(
-    speeds[0] < -10 &&
-      speeds[1] < speeds[0] - 8 &&
-      speeds[2] < speeds[1] - 8 &&
-      Math.abs(speeds[3] - speeds[0]) < 9,
-    "persistent RTL speed by scroll depth",
-  );
+  for (const top of [140, 310, 0]) speeds.push(await cruise(top));
+  console.log("settled speeds", speeds);
+  assert.ok(speeds.every((v) => Math.abs(v) < 0.2));
   const y = await p
     .locator(".fan")
     .evaluate((e) => e.getBoundingClientRect().top + e.offsetHeight / 2);
@@ -63,9 +58,13 @@ try {
     await wait(950);
   }
   for (const sign of [-1, 1]) {
+    const prev = await x();
     await swipe(sign);
     const d = await drift();
-    assert.ok(d * sign > 2 || d * sign < -500, "direction " + sign);
+    assert.ok(
+      Math.abs(d) < 0.2 && Math.abs((await x()) - prev) > 100,
+      "drag and stop",
+    );
   }
   const hold = async () => {
     await touch("touchStart", 195);
@@ -77,11 +76,13 @@ try {
   assert.ok(Math.abs(await drift()) < 0.2, "hold pauses");
   assert.ok(!p.url().includes("#"));
   await hold();
-  assert.ok(Math.abs(await drift()) > 3, "resume");
+  assert.ok(Math.abs(await drift()) < 0.2, "idle stays static");
   await p.evaluate(() => scrollTo({ top: 260, behavior: "instant" }));
   await wait(50);
   assert.ok(Math.abs(await drift(200)) > 10, "vertical boost");
-  console.log("Autoplay, swipes, hold toggle, vertical boost passed");
+  await wait(1250);
+  assert.ok(Math.abs(await drift()) < 0.2);
+  console.log("static idle, swipes, long press and vertical boost OK");
 } finally {
   await b.close();
 }
