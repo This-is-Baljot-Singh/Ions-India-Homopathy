@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import {
   Brain,
   Apple,
@@ -20,7 +21,6 @@ import {
   Smile,
   BicepsFlexed,
   ChevronDown,
-  ArrowUp,
   Plus,
 } from "lucide-react";
 const topics = [
@@ -297,9 +297,6 @@ export default function Education() {
           </p>
         </div>
         <Burst />
-        <a className="toplink" href="#home">
-          Back to top <ArrowUp size={16} />
-        </a>
       </section>
       <section className="chapter" id="connect" aria-labelledby="connect-title">
         <div className="copy">
@@ -386,15 +383,15 @@ function RecognitionTrack() {
         ))}
         <path className="ring-grid" d="M72 216H212" />
         {lanes.map(({ label, radius, sweep }) => {
-          const start = cx - radius,
-            theta = ((180 - sweep) * Math.PI) / 180;
-          const endX = cx + radius * Math.cos(theta),
-            endY = cy + radius * Math.sin(theta);
+          const start = cx - radius;
+          const far = cx + radius;
+          const returnGap = (1 - sweep / 360).toFixed(4);
           return (
             <g className="ring-lane" key={label}>
               <path
                 className="ring-segment"
-                d={`M${start} ${cy} A${radius} ${radius} 0 ${sweep > 180 ? 1 : 0} 0 ${endX.toFixed(2)} ${endY.toFixed(2)}`}
+                d={`M${start} ${cy} A${radius} ${radius} 0 0 0 ${far} ${cy} A${radius} ${radius} 0 0 0 ${start} ${cy}`}
+                style={{ "--ring-rest": returnGap } as CSSProperties}
                 pathLength="1"
               />
               <circle className="ring-start" cx={start} cy={cy} r="3" />

@@ -192,7 +192,6 @@ export default function Path() {
       className={`trail ${settled ? "settled" : enabled ? (started ? "draw" : "pending") : ""} ${visible ? "" : "idle"}`}
     >
       <svg ref={ref} viewBox="0 0 576 1024">
-        <path className="beam-central" d={d} pathLength="1" />
         <path className="beam" d={d} pathLength="1" />
         <g className="tip">
           <GrowthSphere id="portrait-sphere" radius={3.4} />

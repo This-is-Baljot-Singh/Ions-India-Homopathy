@@ -778,7 +778,10 @@ header nav {
   @keyframes growthTitle {
     0% {
       opacity: 0;
-      transform: translateX(calc(var(--growth-title-center, 49vw) - 50%))
+      transform: translate(
+          calc(var(--growth-title-center, 49vw) - 50%),
+          var(--growth-title-rise, 0px)
+        )
         scale(0.94);
     }
     28% {

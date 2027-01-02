@@ -21,20 +21,25 @@
   }
   .growth .growth-stage h2 {
     position: absolute;
-    z-index: 1;
-    top: 7.1%;
+    z-index: 0;
+    top: 38%;
+    left: 3%;
     width: max-content;
-    left: 8%;
-    --growth-title-center: 42cqw;
+    --growth-title-center: 47cqw;
+    --growth-title-rise: 28px;
     font:
-      650 20cqw/1.12 var(--outfit),
+      760 29.5cqw/0.98 var(--outfit),
       Arial,
       sans-serif;
-    color: var(--cream);
-    letter-spacing: -0.055em;
-    text-shadow: none;
+    color: rgba(255, 202, 141, 0.24);
+    letter-spacing: -0.075em;
+    text-shadow:
+      0 1px #ffe6b526,
+      0 6px 0 #67200838,
+      0 16px 26px #3406035e;
     filter: none;
     opacity: 1;
+    pointer-events: none;
   }
   .growth-stage .trail,
   .growth-stage ol {
@@ -47,20 +52,16 @@
     padding: 0;
     list-style: none;
   }
+  .growth-stage .trail {
+    z-index: 1;
+  }
+  .growth-stage ol {
+    z-index: 2;
+  }
   .trail svg {
     display: block;
     overflow: visible;
     filter: none;
-  }
-  .beam-central {
-    display: none;
-    stroke: #ffdb9e;
-    stroke-width: 1.6;
-    opacity: 0.55;
-    stroke-dasharray: 0 0.28 0.44 1;
-  }
-  .trail.draw .beam-central {
-    display: block;
   }
   .trail .beam {
     stroke: var(--gold);

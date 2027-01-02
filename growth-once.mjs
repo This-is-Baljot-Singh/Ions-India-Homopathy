@@ -10,6 +10,30 @@ try {
     isMobile: true,
   });
   await p.goto(process.argv[2]);
+  await p.waitForSelector("#growth[data-motion]", { state: "attached" });
+  assert.equal(
+    await p.locator(".trail .beam").evaluate((e) => e.getAnimations().length),
+    0,
+  );
+  const title = p.locator("#growth h2");
+  const style = await title.evaluate((e) => {
+    const frame = e.closest(".growth-stage"),
+      sheet = getComputedStyle(e),
+      layer = getComputedStyle(frame.querySelector(".trail"));
+    return {
+      size: parseFloat(sheet.fontSize) / frame.clientWidth,
+      alpha: Number(sheet.color.match(/, ([0-9.]+)\)$/)?.[1] ?? 1),
+      behind: Number(sheet.zIndex) < Number(layer.zIndex),
+      shadow: sheet.textShadow,
+    };
+  });
+  assert.ok(
+    style.size > 0.25 &&
+      style.alpha < 0.65 &&
+      style.behind &&
+      style.shadow !== "none",
+    JSON.stringify(style),
+  );
   const go = () =>
     p
       .locator("#growth ol")
@@ -18,6 +42,11 @@ try {
       );
   await go();
   await p.waitForSelector(".trail.draw:not(.idle)", { state: "attached" });
+  assert.equal(
+    await p.locator(".beam-central").count(),
+    0,
+    "no faint preview of the undrawn stroke",
+  );
   const beam = p.locator(".draw .beam").first();
   assert.equal(
     await beam.evaluate(
@@ -26,21 +55,22 @@ try {
     1,
     "Mobile should draw once",
   );
+  await title.evaluate(async (e) => {
+    await Promise.all(e.getAnimations().map((a) => a.finished));
+  });
   await beam.evaluate((e) => e.getAnimations()[0].finish());
   await p.waitForSelector(".trail.settled", { state: "attached" });
   const status = () =>
-    p
-      .locator("#growth")
-      .evaluate((e) => ({
-        paths: [...e.querySelectorAll(".beam")].map((n) => [
-          getComputedStyle(n).strokeDashoffset,
-          n.getAnimations().length,
-        ]),
-        items: [...e.querySelectorAll("li")].map(
-          (n) => +getComputedStyle(n).opacity,
-        ),
-        light: +getComputedStyle(e.querySelector(".tip")).opacity,
-      }));
+    p.locator("#growth").evaluate((e) => ({
+      paths: [...e.querySelectorAll(".beam")].map((n) => [
+        getComputedStyle(n).strokeDashoffset,
+        n.getAnimations().length,
+      ]),
+      items: [...e.querySelectorAll("li")].map(
+        (n) => +getComputedStyle(n).opacity,
+      ),
+      light: +getComputedStyle(e.querySelector(".tip")).opacity,
+    }));
   let expected = { paths: [["0px", 0]], items: [1, 1, 1, 1, 1], light: 0 };
   const snapshot = await status();
   assert.deepEqual(snapshot, expected);
@@ -49,6 +79,24 @@ try {
   await go();
   await p.waitForSelector(".trail.settled:not(.idle)", { state: "attached" });
   assert.deepEqual(await status(), expected);
+  assert.equal(
+    await title.evaluate(
+      (e) => e.getAnimations().filter((a) => a.playState === "running").length,
+    ),
+    0,
+  );
+  assert.ok(
+    await title.evaluate(
+      (e) =>
+        e.getBoundingClientRect().right <=
+        e.closest(".growth-stage").getBoundingClientRect().right,
+    ),
+    "full Growth word fits inside the stage",
+  );
+  if (process.env.GROWTH_SCREENSHOT)
+    await p
+      .locator("#growth")
+      .screenshot({ path: process.env.GROWTH_SCREENSHOT });
   console.log(
     "Mobile Growth holds completed line and milestones without replay",
   );

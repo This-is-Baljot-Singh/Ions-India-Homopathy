@@ -116,6 +116,55 @@ try {
   await p.waitForSelector('.tip .ball-core[fill^="url("]', {
     state: "attached",
   });
+  assert.equal(await p.locator("#homeopathy .toplink").count(), 0);
+  for (const width of [1440, 390]) {
+    const gauge = await browser.newPage({ viewport: { width, height: 900 } });
+    await gauge.goto(process.argv[2]);
+    await gauge.waitForSelector(".recognition-rings[data-wait]", {
+      state: "attached",
+    });
+    await gauge
+      .locator(".recognition-rings")
+      .evaluate((e) =>
+        e.scrollIntoView({ block: "center", behavior: "instant" }),
+      );
+    await gauge.waitForSelector(".recognition-rings[data-seen]", {
+      state: "attached",
+    });
+    const states = await gauge.locator(".ring-segment").evaluateAll((els) =>
+      els.map((e) => {
+        const a = e.getAnimations()[0];
+        a.pause();
+        const { duration, delay } = a.effect.getTiming();
+        const offsets = [0, 0.64, 1].map((f) => {
+          a.currentTime = delay + duration * f;
+          return parseFloat(getComputedStyle(e).strokeDashoffset);
+        });
+        const start = e.getPointAtLength(0),
+          end = e.getPointAtLength(e.getTotalLength());
+        const full = Math.hypot(start.x - end.x, start.y - end.y) < 1;
+        a.finish();
+        return {
+          offsets,
+          full,
+          width: parseFloat(getComputedStyle(e).strokeWidth),
+        };
+      }),
+    );
+    assert.ok(
+      states.every(
+        ({ offsets, full, width: stroke }) =>
+          full &&
+          stroke >= (width < 960 ? 19 : 15) &&
+          offsets[0] > 0.98 &&
+          Math.abs(offsets[1]) < 0.015 &&
+          offsets[2] > 0.15,
+      ),
+      JSON.stringify(states),
+    );
+    assert.equal(new Set(states.map((s) => s.offsets[2])).size, 4);
+    await gauge.close();
+  }
   console.log(
     "Counterclockwise thick lanes, left-to-right bars, site-wide pointer, spherical light and centered-to-left title OK",
   );

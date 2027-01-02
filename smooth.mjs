@@ -40,9 +40,7 @@ try {
       async ({ desktop, marker }) => {
         const section = document.querySelector("#growth"),
           ball = section.querySelector(marker);
-        const path = section.querySelector(
-          desktop ? ".arc-central" : ".beam-central",
-        );
+        const path = section.querySelector(desktop ? ".arc-central" : ".beam");
         if (!path) return null;
         const clock = section
           .querySelector(desktop ? ".arc" : ".beam")
@@ -81,7 +79,7 @@ try {
       },
       { desktop, marker },
     );
-    assert.ok(overlay, "sphere needs its own central backing trace");
+    assert.ok(overlay, "sphere needs a visible track");
     const { a, b, radius } = overlay;
     assert.ok(
       radius <= 3.4 &&

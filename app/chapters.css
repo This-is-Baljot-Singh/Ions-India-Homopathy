@@ -740,9 +740,16 @@
 }
 .ring-segment {
   stroke: var(--lane);
-  stroke-width: 10.5;
+  stroke-width: 16;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: var(--ring-rest);
   stroke-linecap: round;
   filter: drop-shadow(0 1px 0 #6d240f) drop-shadow(1px 2px 2px #2f070b95);
+}
+@media (max-width: 959px) {
+  .ring-segment {
+    stroke-width: 20;
+  }
 }
 .ring-start {
   fill: var(--lane);
@@ -800,7 +807,26 @@
   .social-bars[data-seen] .bar-group i {
     animation: raiseBar 0.42s var(--settle) backwards;
   }
-  .recognition-rings[data-seen] .ring-segment,
+  .recognition-rings[data-seen] .ring-segment {
+    animation: revGauge 1.66s linear backwards;
+  }
+  @keyframes revGauge {
+    0% {
+      stroke-dashoffset: 1;
+      animation-timing-function: cubic-bezier(0.26, 0.65, 0.35, 1);
+    }
+    54% {
+      stroke-dashoffset: 0;
+    }
+    66% {
+      stroke-dashoffset: 0;
+      animation-timing-function: cubic-bezier(0.34, 0.02, 0.22, 1);
+    }
+    100% {
+      stroke-dashoffset: var(--ring-rest);
+    }
+  }
+
   .recognition-rings[data-seen] .ring-rule {
     animation: traceRing 1s cubic-bezier(0.3, 0.68, 0.38, 1) backwards;
   }

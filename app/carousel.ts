@@ -2,6 +2,7 @@
 export function carousel(fan: HTMLElement, lowData = false) {
   const mobile = matchMedia("(max-width:767px)"),
     reduce = matchMedia("(prefers-reduced-motion:reduce)");
+  const dragGain = 1.1;
   const cards = Array.from(fan.querySelectorAll("a"));
   const controller = new AbortController();
   const { signal } = controller;
@@ -144,7 +145,7 @@ export function carousel(fan: HTMLElement, lowData = false) {
       const dx = e.clientX - originX,
         dy = e.clientY - originY;
       if (!drag) {
-        if (Math.hypot(dx, dy) < 7) return;
+        if (Math.hypot(dx, dy) < 5.5) return;
         clearTimeout(timer);
         suppress = true;
         if (Math.abs(dy) > Math.abs(dx)) {
@@ -155,7 +156,7 @@ export function carousel(fan: HTMLElement, lowData = false) {
       }
       sample(e);
       const delta = e.clientX - x;
-      index += delta / pitch;
+      index += (delta * dragGain) / pitch;
       wake();
       x = e.clientX;
     },
@@ -192,7 +193,7 @@ export function carousel(fan: HTMLElement, lowData = false) {
       }
       stopPress();
       if (wasDragging && !reduce.matches && Math.abs(release) > 12) {
-        coast = release;
+        coast = release * dragGain;
         wake();
       }
     },

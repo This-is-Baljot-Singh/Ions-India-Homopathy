@@ -36,6 +36,33 @@ try {
     );
   };
   assert.ok(Math.abs(await drift(480)) < 0.1, "stationary on load");
+  const smallDrag = await p.evaluate(async () => {
+    const fan = document.querySelector(".fan"),
+      card = fan.querySelector("a");
+    function event(type, x) {
+      fan.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          pointerId: 21,
+          pointerType: "touch",
+          isPrimary: true,
+          button: 0,
+          clientX: x,
+          clientY: 200,
+        }),
+      );
+    }
+    const before = card.getBoundingClientRect().left;
+    event("pointerdown", 120);
+    event("pointermove", 126);
+    await new Promise((r) =>
+      requestAnimationFrame(() => requestAnimationFrame(r)),
+    );
+    const change = card.getBoundingClientRect().left - before;
+    event("pointercancel", 126);
+    return change;
+  });
+  assert.ok(smallDrag > 5, "short horizontal drag is picked up: " + smallDrag);
   const speeds = [];
   for (const top of [140, 310, 0]) speeds.push(await cruise(top));
   console.log("settled speeds", speeds);
