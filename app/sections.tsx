@@ -92,7 +92,7 @@ export default function Sections() {
           <ol>
             {metrics.map(([value, label, Icon], i) => (
               <li
-                data-time={[1.85, 3.65, 5.2, 6.96, 8.55][i]}
+                data-time={[1.88, 3.57, 5.26, 6.95, 8.64][i]}
                 key={label}
                 data-stat={value + "+ " + label}
               >

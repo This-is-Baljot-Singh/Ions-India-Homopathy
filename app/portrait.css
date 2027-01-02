@@ -5,24 +5,24 @@
 }
 @media (max-width: 959px) {
   .growth {
-    padding: 0;
+    padding: clamp(10px, 2svh, 22px) 0 clamp(14px, 2.5svh, 28px);
     display: grid;
     place-items: center;
-    min-height: calc(100svh - 70px);
+    min-height: 0;
     scroll-margin-top: -12px;
   }
   .growth-stage {
     position: relative;
     width: min(100vw, max(340px, calc((100svh - 68px) * 0.5625)), 560px);
     max-width: 100%;
-    aspect-ratio: 9/16;
+    aspect-ratio: 576/900;
     container-type: inline-size;
     isolation: isolate;
   }
   .growth .growth-stage h2 {
     position: absolute;
     z-index: 0;
-    top: 6%;
+    top: 35%;
     left: 50%;
     translate: -50% 0;
     width: max-content;
@@ -92,19 +92,19 @@
     z-index: 2;
   }
   .growth li:nth-child(1) {
-    --row: 29.1%;
+    --row: 19.33%;
   }
   .growth li:nth-child(2) {
-    --row: 43.26%;
+    --row: 35.44%;
   }
   .growth li:nth-child(3) {
-    --row: 57.52%;
+    --row: 51.67%;
   }
   .growth li:nth-child(4) {
-    --row: 71.78%;
+    --row: 67.89%;
   }
   .growth li:nth-child(5) {
-    --row: 86.04%;
+    --row: 84.11%;
   }
   .growth-stage li .medal {
     position: absolute;

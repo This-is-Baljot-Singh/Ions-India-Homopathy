@@ -98,6 +98,15 @@ try {
       box = e.getBoundingClientRect();
     return {
       top: (box.top - stage.top) / stage.height,
+      start: (() => {
+        const beam = e.closest("section").querySelector(".beam"),
+          at = beam.getPointAtLength(0).matrixTransform(beam.getScreenCTM());
+        return [
+          (at.x - stage.left) / stage.width,
+          (at.y - stage.top) / stage.height,
+        ];
+      })(),
+      ratio: stage.height / stage.width,
       center: (box.left + box.width / 2 - stage.left) / stage.width,
       cloudMotion: document
         .querySelector(".clouds")
@@ -106,9 +115,13 @@ try {
     };
   });
   assert.ok(
-    placement.top >= 0.025 &&
-      placement.top <= 0.08 &&
-      Math.abs(placement.center - 0.5) < 0.01,
+    placement.top >= 0.33 &&
+      placement.top <= 0.37 &&
+      Math.abs(placement.center - 0.5) < 0.01 &&
+      placement.start[0] > 0.98 &&
+      placement.start[1] > 0.02 &&
+      placement.start[1] < 0.04 &&
+      placement.ratio < 1.6,
     JSON.stringify(placement),
   );
   assert.ok(

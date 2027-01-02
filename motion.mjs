@@ -84,8 +84,12 @@ for (const channel of ["chrome", "msedge"]) {
         JSON.stringify({ width, geo }),
       );
     }
+    // Start with a fresh portrait entrance after the cross-breakpoint geometry checks.
+    await p.reload();
+    await p.waitForSelector("#growth[data-motion]", { state: "attached" });
+    await go();
     const lines = p.locator(".trail .beam");
-    await p.waitForSelector(".draw");
+    await p.waitForSelector(".trail.draw:not(.idle)");
     assert.equal(await lines.count(), 1);
     const progress = () =>
       lines.first().evaluate((e) => e.getAnimations()[0].currentTime);

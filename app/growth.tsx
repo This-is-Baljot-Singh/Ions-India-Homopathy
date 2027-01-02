@@ -2,9 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import GrowthSphere from "./growth-sphere";
 
-// The portrait track shares the reference clip's 576 x 1024 coordinate space.
+// The portrait track starts at the right edge; keep the milestone coordinates when cropping the lead-in.
 const d =
-  "M248 46 C386 2 553 42 560 153 C569 323 296 173 126 244 A54 54 0 0 0 126 352 C211 392 349 340 450 389 A54 54 0 0 1 450 497 C378 538 230 483 126 535 A54 54 0 0 0 126 643 C208 681 367 636 450 681 A54 54 0 0 1 450 789 C355 830 234 775 126 827 A54 54 0 0 0 126 935 C222 978 343 903 472 970 Q534 1009 576 1006";
+  "M574 148 C550 226 304 194 126 244 A54 54 0 0 0 126 352 C211 392 349 340 450 389 A54 54 0 0 1 450 497 C378 538 230 483 126 535 A54 54 0 0 0 126 643 C208 681 367 636 450 681 A54 54 0 0 1 450 789 C355 830 234 775 126 827 A54 54 0 0 0 126 935 C222 978 343 903 472 970 Q534 1009 576 1006";
 const spark = "M0 -22 Q1 -2 20 0 Q1 2 0 22 Q-1 2 -20 0 Q-1 -2 0 -22";
 // The glint runs on a quiet backing stroke, independently of the brighter sweep.
 function paintLight(
@@ -236,13 +236,12 @@ export default function Path() {
       aria-hidden="true"
       className={`trail ${settled ? "settled" : enabled ? (started ? "draw" : "pending") : ""} ${visible ? "" : "idle"}`}
     >
-      <svg ref={ref} viewBox="0 0 576 1024">
+      <svg ref={ref} viewBox="0 124 576 900">
         <path className="beam" d={d} pathLength="1" />
         <g className="tip">
           <GrowthSphere id="portrait-sphere" radius={3.4} />
         </g>
         {[
-          [373, 29],
           [126, 244],
           [126, 352],
           [450, 389],
@@ -257,12 +256,10 @@ export default function Path() {
           <path
             className="spark"
             key={y}
-            transform={`translate(${x} ${y}) scale(${i ? 0.84 : 1.3})`}
+            transform={`translate(${x} ${y}) scale(0.84)`}
             d={spark}
             data-time={
-              [0.39, 2.08, 2.62, 3.66, 4.2, 5.23, 5.76, 6.78, 7.32, 8.36, 8.89][
-                i
-              ]
+              [1.59, 2.16, 3.28, 3.85, 4.97, 5.55, 6.66, 7.24, 8.35, 8.93][i]
             }
           />
         ))}
